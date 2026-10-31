@@ -4,6 +4,8 @@ from pathlib import Path
 
 from rag.document_processor import process_document
 from rag.chunking import create_chunks
+from rag.embeddings import generate_ollama_embedding
+from rag.embeddings import generate_embedding
 
 
 # Step 1: Create a sample PDF
@@ -137,3 +139,20 @@ for chunk in chunks:
 
 # Step 6: Display total number of chunks
 print("\nTotal chunks created:", len(chunks))
+print("\nTesting Ollama embeddings...")
+
+test_embedding = generate_ollama_embedding(
+    "Industrial pump maintenance instructions"
+)
+
+print("Embedding generated successfully!")
+print("Vector dimensions:", len(test_embedding))
+print("First 5 values:", test_embedding[:5])
+print("\nTesting provider-based embeddings...")
+
+embedding = generate_embedding(
+    "Check the industrial pump pressure before operation."
+)
+
+print("Provider-based embedding generated!")
+print("Vector dimensions:", len(embedding))
