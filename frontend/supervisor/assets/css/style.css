@@ -1,3 +1,4 @@
+@import url('../../../assets/css/shared-theme.css');
 /* ==========================================================================
    Manufacturing Assistant - Plant Supervisor Operations Portal
    PREMIUM DARK INDUSTRIAL THEME & GLASSMORPHISM UI DESIGN
@@ -22,7 +23,7 @@
   --card-border: 1px solid rgba(0, 195, 255, 0.18);
   --glass-blur: blur(15px);
   --primary-text: #F1F5F9;
-  --secondary-text: #94A3B8;
+  --secondary-text: #cbd5e1;
   --accent-cyan: #00D4FF;
   --accent-blue: #0284c7;
   --supervisor-indigo: #6366f1;
@@ -46,7 +47,7 @@ html, body {
 }
 
 body.industrial-theme {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--primary-text);
   background: radial-gradient(ellipse at 15% 15%, #0B162C 0%, #070E1E 55%, #050B18 100%) fixed !important;
   background-color: var(--main-bg) !important;
@@ -697,4 +698,110 @@ nav.navbar {
     padding: 0.5rem 0.75rem;
     font-size: 0.85rem;
   }
+}
+
+
+/* ==========================================================================
+   HIGH-CONTRAST TYPOGRAPHY & READABILITY SYSTEM (WCAG AA Compliant)
+   Fixes dark/invisible fonts across all cards, forms, labels & tables.
+   ========================================================================== */
+
+/* 1. Muted Text: boosted from invisible #64748b to crisp, readable slate #94a3b8 */
+.text-muted,
+p.text-muted,
+span.text-muted,
+div.text-muted,
+small.text-muted,
+label.text-muted,
+.text-secondary {
+    color: #94a3b8 !important;
+}
+
+/* 2. Form Labels & Field Titles */
+.form-label,
+label.form-label,
+label {
+    color: #cbd5e1 !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em;
+    font-size: 0.82rem;
+}
+
+/* 3. Input Placeholders */
+.form-control-glass::placeholder,
+.form-control::placeholder,
+input::placeholder,
+textarea::placeholder,
+::placeholder {
+    color: #94a3b8 !important;
+    opacity: 0.85 !important;
+}
+
+/* 4. Inputs & Select Dropdowns */
+.form-control-glass,
+.form-select-glass,
+.form-control,
+.form-select {
+    color: #f8fafc !important;
+    background-color: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.form-control-glass:focus,
+.form-select-glass:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+    color: #ffffff !important;
+}
+
+/* 5. Subtitles & Descriptions */
+.section-subtitle,
+.panel-subtitle,
+.card-subtitle {
+    color: #94a3b8 !important;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+/* 6. Navigation Labels & Sidebar Links */
+.nav-section-label {
+    color: #94a3b8 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+}
+
+.sidebar-link {
+    color: #cbd5e1 !important;
+}
+
+.sidebar-link:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.sidebar-link.active {
+    color: #ffffff !important;
+}
+
+/* 7. Dropzone Text */
+.upload-dropzone p,
+.upload-dropzone small {
+    color: #94a3b8 !important;
+}
+
+/* 8. Tables Readability */
+.table-glass th,
+table th {
+    color: #94a3b8 !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.table-glass td,
+table td {
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }

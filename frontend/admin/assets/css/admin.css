@@ -1,3 +1,4 @@
+@import url('../../../assets/css/shared-theme.css');
 /**
  * admin.css
  * Manufacturing Manual Intelligence Assistant - Admin Dashboard
@@ -32,8 +33,8 @@
     --status-info-bg: rgba(14, 165, 233, 0.15);
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
 
     --sidebar-width: 260px;
     --sidebar-collapsed-width: 80px;
@@ -215,32 +216,39 @@ body {
 .admin-main {
     flex: 1;
     margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    min-width: 0;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1), width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---------------- Topbar ---------------- */
 .admin-topbar {
     height: var(--topbar-height);
-    background: rgba(10, 15, 29, 0.7);
+    background: rgba(10, 15, 29, 0.85);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--glass-border);
-    padding: 0 2rem;
+    padding: 0 1.75rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     position: sticky;
     top: 0;
     z-index: 90;
+    width: 100%;
+    flex-wrap: nowrap;
+    white-space: nowrap;
 }
 
 .topbar-left {
     display: flex;
     align-items: center;
     gap: 1.25rem;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .sidebar-toggle-btn {
@@ -277,6 +285,8 @@ body {
     display: flex;
     align-items: center;
     gap: 1rem;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .system-status-indicator {
@@ -290,6 +300,8 @@ body {
     font-size: 0.78rem;
     color: #6ee7b7;
     font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .status-dot {
@@ -299,6 +311,7 @@ body {
     background-color: var(--status-success);
     box-shadow: 0 0 8px var(--status-success);
     animation: pulseDot 2s infinite;
+    flex-shrink: 0;
 }
 
 .user-profile-badge {
@@ -311,6 +324,8 @@ body {
     border-radius: 30px;
     color: var(--text-primary);
     font-size: 0.88rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .user-avatar-sm {
@@ -824,8 +839,15 @@ body {
     }
 
     .admin-main {
-        margin-left: 0;
-    }
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1), width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
 }
 
 @media (max-width: 576px) {
@@ -834,8 +856,22 @@ body {
     }
 
     .admin-topbar {
-        padding: 0 1rem;
-    }
+    height: var(--topbar-height);
+    background: rgba(10, 15, 29, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    width: 100%;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
 
     .section-header {
         flex-direction: column;
@@ -850,3 +886,146 @@ body {
     }
 }
 
+
+
+/* Custom Sleek Dark Scrollbar for Sidebar Navigation */
+.admin-sidebar, .sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.25) transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar, .sidebar-nav::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track, .sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb, .sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.25);
+    border-radius: 4px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover, .sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(56, 189, 248, 0.5);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none !important;
+    color: #ffffff !important;
+    white-space: nowrap;
+}
+
+.sidebar-brand:hover {
+    color: #ffffff !important;
+}
+
+
+/* ==========================================================================
+   HIGH-CONTRAST TYPOGRAPHY & READABILITY SYSTEM (WCAG AA Compliant)
+   Fixes dark/invisible fonts across all cards, forms, labels & tables.
+   ========================================================================== */
+
+/* 1. Muted Text: boosted from invisible #64748b to crisp, readable slate #94a3b8 */
+.text-muted,
+p.text-muted,
+span.text-muted,
+div.text-muted,
+small.text-muted,
+label.text-muted,
+.text-secondary {
+    color: #94a3b8 !important;
+}
+
+/* 2. Form Labels & Field Titles */
+.form-label,
+label.form-label,
+label {
+    color: #cbd5e1 !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em;
+    font-size: 0.82rem;
+}
+
+/* 3. Input Placeholders */
+.form-control-glass::placeholder,
+.form-control::placeholder,
+input::placeholder,
+textarea::placeholder,
+::placeholder {
+    color: #94a3b8 !important;
+    opacity: 0.85 !important;
+}
+
+/* 4. Inputs & Select Dropdowns */
+.form-control-glass,
+.form-select-glass,
+.form-control,
+.form-select {
+    color: #f8fafc !important;
+    background-color: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.form-control-glass:focus,
+.form-select-glass:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+    color: #ffffff !important;
+}
+
+/* 5. Subtitles & Descriptions */
+.section-subtitle,
+.panel-subtitle,
+.card-subtitle {
+    color: #94a3b8 !important;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+/* 6. Navigation Labels & Sidebar Links */
+.nav-section-label {
+    color: #94a3b8 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+}
+
+.sidebar-link {
+    color: #cbd5e1 !important;
+}
+
+.sidebar-link:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.sidebar-link.active {
+    color: #ffffff !important;
+}
+
+/* 7. Dropzone Text */
+.upload-dropzone p,
+.upload-dropzone small {
+    color: #94a3b8 !important;
+}
+
+/* 8. Tables Readability */
+.table-glass th,
+table th {
+    color: #94a3b8 !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.table-glass td,
+table td {
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
