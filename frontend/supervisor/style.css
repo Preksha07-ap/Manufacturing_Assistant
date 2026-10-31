@@ -1,0 +1,700 @@
+/* ==========================================================================
+   Manufacturing Assistant - Plant Supervisor Operations Portal
+   PREMIUM DARK INDUSTRIAL THEME & GLASSMORPHISM UI DESIGN
+   Strict Color Palette:
+     - Main background: #050B18
+     - Secondary background: #0B1426
+     - Glass cards: rgba(15, 25, 45, 0.85)
+     - Glass blur: backdrop-filter: blur(15px)
+     - Borders: 1px solid rgba(0, 195, 255, 0.18)
+     - Main text: #F1F5F9
+     - Secondary text: #94A3B8
+     - Accent cyan: #00D4FF
+     - Success: #10B981
+     - Warning: #F59E0B
+     - Danger: #EF4444
+   ========================================================================== */
+
+:root {
+  --main-bg: #050B18;
+  --secondary-bg: #0B1426;
+  --card-bg: rgba(15, 25, 45, 0.85);
+  --card-border: 1px solid rgba(0, 195, 255, 0.18);
+  --glass-blur: blur(15px);
+  --primary-text: #F1F5F9;
+  --secondary-text: #94A3B8;
+  --accent-cyan: #00D4FF;
+  --accent-blue: #0284c7;
+  --supervisor-indigo: #6366f1;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --panel-header-bg: #070e1e;
+  --dark-input-bg: #050B18;
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.55);
+  --glass-glow: 0 0 20px rgba(0, 212, 255, 0.12);
+}
+
+/* ==========================================================================
+   1. OVERALL BACKGROUND & BASE TYPOGRAPHY
+   ========================================================================== */
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+  background-color: var(--main-bg) !important;
+  color: var(--primary-text) !important;
+}
+
+body.industrial-theme {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--primary-text);
+  background: radial-gradient(ellipse at 15% 15%, #0B162C 0%, #070E1E 55%, #050B18 100%) fixed !important;
+  background-color: var(--main-bg) !important;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Base typography colors */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--primary-text);
+}
+
+.text-muted {
+  color: var(--secondary-text) !important;
+}
+
+.text-white {
+  color: #ffffff !important;
+}
+
+.text-cyan {
+  color: var(--accent-cyan) !important;
+}
+
+/* ==========================================================================
+   2. FACTORY AMBIENT BACKGROUND & INDUSTRIAL LIGHTING
+   ========================================================================== */
+.factory-background {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Subtle Industrial Blueprint Grid */
+.factory-grid {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: -1px -1px;
+}
+
+/* Soft Cyan & Blue Ambient Lighting Orbs */
+.industrial-lighting {
+  position: absolute;
+  inset: 0;
+}
+
+.light-beam {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+.light-beam-top-left {
+  top: -80px;
+  left: 10%;
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0) 70%);
+  animation: ambient-orb-breathe 14s ease-in-out infinite alternate;
+}
+
+.light-beam-top-right {
+  top: 40px;
+  right: 5%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.16) 0%, rgba(2, 132, 199, 0) 70%);
+  animation: ambient-orb-breathe 18s ease-in-out infinite alternate-reverse;
+}
+
+.light-beam-center-ambient {
+  bottom: 80px;
+  left: 35%;
+  width: 650px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+  animation: ambient-orb-breathe 12s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-orb-breathe {
+  0% { transform: scale(0.92); opacity: 0.5; }
+  100% { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* Subtle Laser Scanner Sweep Line */
+.laser-scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 212, 255, 0.3) 50%, transparent 100%);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+  animation: laser-scan-ambient 16s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes laser-scan-ambient {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.6; }
+  85% { opacity: 0.6; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* Hide legacy mechanical gear elements for clean control room UI */
+.machinery-gear-cluster,
+.factory-conveyor-system,
+.hydraulic-actuator {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. TOP NAVIGATION & HEADER
+   ========================================================================== */
+nav.navbar,
+.container-fluid {
+  position: relative;
+  z-index: 1;
+}
+
+nav.navbar {
+  background: rgba(8, 15, 30, 0.85) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: var(--card-border) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.navbar-brand .badge.bg-indigo {
+  background: rgba(99, 102, 241, 0.3) !important;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  box-shadow: 0 0 14px rgba(99, 102, 241, 0.4);
+}
+
+.navbar .badge.bg-secondary-subtle {
+  background: rgba(15, 25, 45, 0.85) !important;
+  border: 1px solid rgba(0, 195, 255, 0.2) !important;
+  color: var(--primary-text) !important;
+  backdrop-filter: var(--glass-blur);
+}
+
+.navbar .btn-outline-info {
+  background: rgba(0, 212, 255, 0.1);
+  border-color: rgba(0, 212, 255, 0.4);
+  color: var(--accent-cyan);
+  backdrop-filter: blur(8px);
+  transition: all 0.25s ease;
+}
+
+.navbar .btn-outline-info:hover {
+  background: rgba(0, 212, 255, 0.25);
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.navbar .btn-danger {
+  background: rgba(239, 68, 68, 0.85) !important;
+  border: 1px solid rgba(239, 68, 68, 0.6) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.4);
+  transition: all 0.25s ease;
+}
+
+.navbar .btn-danger:hover {
+  background: rgba(239, 68, 68, 1) !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+  transform: translateY(-1px);
+}
+
+.navbar .avatar {
+  background: rgba(99, 102, 241, 0.35) !important;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+}
+
+/* ==========================================================================
+   4. FOUR SUMMARY KPI CARDS (Dark Glass Panels)
+   ========================================================================== */
+.row.g-3.mb-3 .card {
+  background: var(--card-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--card-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--glass-shadow), var(--glass-glow);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.row.g-3.mb-3 .card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.35), transparent);
+}
+
+.row.g-3.mb-3 .card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 212, 255, 0.4) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 212, 255, 0.25) !important;
+}
+
+.row.g-3.mb-3 .card .text-muted.small.text-uppercase {
+  color: var(--secondary-text) !important;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.row.g-3.mb-3 .card h3 {
+  color: var(--primary-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.row.g-3.mb-3 .card h3 small {
+  color: var(--secondary-text) !important;
+}
+
+/* Frosted Metric Icon Boxes */
+.metric-icon-box {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px !important;
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s ease;
+}
+
+.row.g-3.mb-3 .card:hover .metric-icon-box {
+  transform: scale(1.08);
+}
+
+.metric-icon-box.bg-primary-subtle {
+  background: rgba(0, 212, 255, 0.16) !important;
+  border: 1px solid rgba(0, 212, 255, 0.35);
+  color: var(--accent-cyan) !important;
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.2);
+}
+
+.metric-icon-box.bg-danger-subtle {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171 !important;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
+}
+
+.metric-icon-box.bg-success-subtle {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399 !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+}
+
+.metric-icon-box.bg-warning-subtle {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24 !important;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.2);
+}
+
+/* ==========================================================================
+   5. MAIN CONTAINER, TABS & TELEMETRY SECTION
+   ========================================================================== */
+.card.shadow-sm.border-0:not(.row .card) {
+  background: var(--card-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--card-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  background: var(--panel-header-bg) !important;
+  border-bottom: 1px solid rgba(0, 195, 255, 0.15) !important;
+  color: var(--primary-text);
+}
+
+/* Tab Navigation Styling */
+.nav-tabs {
+  border-bottom: none;
+}
+
+.nav-tabs .nav-link {
+  color: var(--secondary-text);
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  padding: 0.75rem 1.25rem;
+  transition: all 0.2s ease;
+  border-radius: 8px 8px 0 0;
+  position: relative;
+}
+
+.nav-tabs .nav-link:hover:not(.active) {
+  color: var(--primary-text);
+  background: rgba(0, 212, 255, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--primary-text) !important;
+  background: rgba(0, 212, 255, 0.12) !important;
+  border-bottom: 2px solid var(--accent-cyan) !important;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+
+/* Status Filter Buttons */
+#filterStatusGroup .btn {
+  background: rgba(15, 25, 45, 0.7);
+  border: 1px solid rgba(0, 195, 255, 0.2);
+  color: var(--secondary-text);
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+#filterStatusGroup .btn:hover {
+  background: rgba(0, 212, 255, 0.15);
+  color: var(--primary-text);
+  border-color: rgba(0, 212, 255, 0.4);
+}
+
+#filterStatusGroup .btn.active {
+  background: rgba(0, 212, 255, 0.25) !important;
+  border-color: var(--accent-cyan) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.35);
+}
+
+/* Machine Search Input */
+#machineSearchInput {
+  background: var(--dark-input-bg) !important;
+  border: 1px solid rgba(0, 195, 255, 0.22);
+  color: var(--primary-text);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+}
+
+#machineSearchInput:focus {
+  background: #081122 !important;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.2);
+  color: #ffffff;
+}
+
+#machineSearchInput::placeholder {
+  color: #64748b;
+}
+
+/* Individual Machine Cards */
+.machine-card-col .card {
+  background: rgba(15, 25, 45, 0.85) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--card-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.machine-card-col .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 212, 255, 0.2) !important;
+  border-color: rgba(0, 212, 255, 0.35) !important;
+}
+
+.machine-card-col h6 {
+  color: var(--primary-text);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.machine-card-col small.text-muted {
+  color: var(--secondary-text) !important;
+}
+
+/* Inner Machine Telemetry Box (Dark Navy Metallic Panel) */
+.machine-telemetry-box {
+  background: rgba(5, 11, 24, 0.9) !important;
+  border: 1px solid rgba(0, 195, 255, 0.16) !important;
+  border-radius: 8px !important;
+  color: #cbd5e1;
+}
+
+.machine-telemetry-box .text-muted {
+  color: var(--secondary-text) !important;
+}
+
+/* Status Left Borders */
+.border-warning {
+  border-left: 4px solid var(--warning) !important;
+}
+
+.border-success {
+  border-left: 4px solid var(--success) !important;
+}
+
+.border-danger {
+  border-left: 4px solid var(--danger) !important;
+}
+
+.machine-card-col .btn-outline-primary {
+  background: rgba(0, 212, 255, 0.1);
+  border-color: rgba(0, 212, 255, 0.35);
+  color: #7dd3fc;
+  backdrop-filter: blur(8px);
+}
+
+.machine-card-col .btn-outline-primary:hover {
+  background: rgba(0, 212, 255, 0.25);
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+}
+
+/* ==========================================================================
+   6. TABLES, LOGS & PANELS
+   ========================================================================== */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--primary-text);
+  --bs-table-border-color: rgba(0, 195, 255, 0.12);
+  color: var(--primary-text) !important;
+}
+
+.table thead.table-dark tr,
+.table thead tr {
+  background: #070e1e !important;
+}
+
+.table thead th {
+  background: #070e1e !important;
+  color: var(--secondary-text) !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid rgba(0, 195, 255, 0.2) !important;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+  color: var(--primary-text);
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 212, 255, 0.08) !important;
+}
+
+.table-success {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+.table-danger {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+/* Sub-Cards in Tab 3 & Tab 4 (AI RAG Stream & Shift Handover) */
+.tab-pane .card {
+  background: var(--card-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  border: var(--card-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tab-pane .card-header {
+  background: var(--panel-header-bg) !important;
+  border-bottom: 1px solid rgba(0, 195, 255, 0.15) !important;
+}
+
+.tab-pane .list-group-item {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(0, 195, 255, 0.1) !important;
+  color: var(--primary-text);
+  transition: background-color 0.2s ease;
+}
+
+.tab-pane .list-group-item:hover {
+  background: rgba(0, 212, 255, 0.05) !important;
+}
+
+/* Form Controls in Shift Handover */
+#handoverForm textarea,
+#handoverForm input,
+.form-select-sm,
+.form-control-sm {
+  background: var(--dark-input-bg) !important;
+  border: 1px solid rgba(0, 195, 255, 0.2) !important;
+  color: var(--primary-text) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+}
+
+#handoverForm textarea:focus,
+.form-select-sm:focus,
+.form-control-sm:focus {
+  background: #081122 !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.2);
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   7. MODALS & TOASTS (Glass Floating Panels)
+   ========================================================================== */
+.modal-content {
+  background: rgba(10, 18, 35, 0.96) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 195, 255, 0.25) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 212, 255, 0.15);
+  color: var(--primary-text);
+}
+
+.modal-header {
+  background: var(--panel-header-bg) !important;
+  border-bottom: 1px solid rgba(0, 195, 255, 0.18) !important;
+  color: var(--primary-text);
+}
+
+.modal-footer {
+  background: rgba(7, 14, 30, 0.8) !important;
+  border-top: 1px solid rgba(0, 195, 255, 0.15) !important;
+}
+
+.modal-body .card {
+  background: rgba(5, 11, 24, 0.9) !important;
+  border: 1px solid rgba(0, 195, 255, 0.18) !important;
+  color: var(--primary-text);
+}
+
+.modal-body .form-control {
+  background: var(--dark-input-bg) !important;
+  border: 1px solid rgba(0, 195, 255, 0.2) !important;
+  color: var(--primary-text) !important;
+}
+
+.modal-body .form-control:focus {
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.25);
+}
+
+.modal-body .form-control[readonly] {
+  background: rgba(5, 11, 24, 0.7) !important;
+  color: var(--secondary-text) !important;
+}
+
+/* Glass Toast Notification */
+#supervisorToast {
+  background: rgba(10, 18, 35, 0.95) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 212, 255, 0.35) !important;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(0, 212, 255, 0.25);
+}
+
+/* ==========================================================================
+   8. GLOBAL DEFENSIVE OVERRIDES (Remove Any White/Light Bleed)
+   ========================================================================== */
+.bg-white,
+.bg-light {
+  background-color: var(--card-bg) !important;
+  color: var(--primary-text) !important;
+}
+
+.text-dark {
+  color: var(--primary-text) !important;
+}
+
+.table-light {
+  background-color: #070e1e !important;
+  color: var(--secondary-text) !important;
+}
+
+.badge.bg-secondary-subtle {
+  background-color: rgba(15, 25, 45, 0.85) !important;
+  border: 1px solid rgba(0, 195, 255, 0.2) !important;
+  color: var(--primary-text) !important;
+}
+
+.badge.bg-success-subtle {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  color: #34d399 !important;
+}
+
+.badge.bg-danger-subtle {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  color: #f87171 !important;
+}
+
+.badge.bg-warning-subtle {
+  background-color: rgba(245, 158, 11, 0.2) !important;
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  color: #fbbf24 !important;
+}
+
+.alert-info {
+  background-color: rgba(0, 212, 255, 0.12) !important;
+  border: 1px solid rgba(0, 212, 255, 0.25) !important;
+  color: #7dd3fc !important;
+}
+
+/* ==========================================================================
+   9. ACCESSIBILITY & REDUCED MOTION SUPPORT
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .light-beam,
+  .laser-scanner-line,
+  .row.g-3.mb-3 .card,
+  .machine-card-col .card,
+  .metric-icon-box {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   10. RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 768px) {
+  .row.g-3.mb-3 .card {
+    margin-bottom: 0.5rem;
+  }
+  
+  .nav-tabs .nav-link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+}

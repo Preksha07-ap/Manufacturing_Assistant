@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Operations Dashboard | Manufacturing AI</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="industrial-theme">
+
+  <!-- Ambient Modern Industrial Factory Background -->
+  <div class="factory-background" aria-hidden="true">
+    <!-- Factory Floor Grid & Blueprint Pattern -->
+    <div class="factory-grid"></div>
+
+    <!-- Soft Blue Industrial Lighting & Ambient Beams -->
+    <div class="industrial-lighting">
+      <div class="light-beam light-beam-top-left"></div>
+      <div class="light-beam light-beam-top-right"></div>
+      <div class="light-beam light-beam-center-ambient"></div>
+      <div class="laser-scanner-line"></div>
+    </div>
+
+    <!-- Machinery Gear Assembly: Cluster A (Top-Right Drive) -->
+    <div class="machinery-gear-cluster gear-cluster-top-right">
+      <!-- Drive Gear 1 (Clockwise) -->
+      <svg class="gear-svg gear-drive-large" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <g class="gear-rotate-cw">
+          <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(56, 189, 248, 0.16)" stroke-width="4" />
+          <circle cx="100" cy="100" r="74" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(56, 189, 248, 0.22)" stroke-width="2" />
+          <circle cx="100" cy="100" r="30" fill="rgba(11, 19, 43, 0.6)" stroke="rgba(56, 189, 248, 0.28)" stroke-width="3" />
+          <circle cx="100" cy="100" r="10" fill="rgba(56, 189, 248, 0.4)" />
+          <rect x="92" y="8" width="16" height="20" rx="3" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="92" y="172" width="16" height="20" rx="3" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="8" y="92" width="20" height="16" rx="3" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="172" y="92" width="20" height="16" rx="3" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="33" y="33" width="16" height="18" rx="3" transform="rotate(45 41 42)" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="149" y="149" width="16" height="18" rx="3" transform="rotate(45 157 158)" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="149" y="33" width="16" height="18" rx="3" transform="rotate(-45 157 42)" fill="rgba(56, 189, 248, 0.22)" />
+          <rect x="33" y="149" width="16" height="18" rx="3" transform="rotate(-45 41 158)" fill="rgba(56, 189, 248, 0.22)" />
+          <line x1="100" y1="30" x2="100" y2="70" stroke="rgba(56, 189, 248, 0.25)" stroke-width="6" stroke-linecap="round" />
+          <line x1="100" y1="130" x2="100" y2="170" stroke="rgba(56, 189, 248, 0.25)" stroke-width="6" stroke-linecap="round" />
+          <line x1="30" y1="100" x2="70" y2="100" stroke="rgba(56, 189, 248, 0.25)" stroke-width="6" stroke-linecap="round" />
+          <line x1="130" y1="100" x2="170" y2="100" stroke="rgba(56, 189, 248, 0.25)" stroke-width="6" stroke-linecap="round" />
+        </g>
+      </svg>
+
+      <!-- Intermeshed Gear 2 (Counter-Clockwise) -->
+      <svg class="gear-svg gear-secondary-medium" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+        <g class="gear-rotate-ccw">
+          <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(56, 189, 248, 0.16)" stroke-width="3" />
+          <circle cx="70" cy="70" r="50" fill="rgba(15, 23, 42, 0.35)" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2" />
+          <circle cx="70" cy="70" r="22" fill="rgba(11, 19, 43, 0.6)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="2" />
+          <circle cx="70" cy="70" r="8" fill="rgba(56, 189, 248, 0.4)" />
+          <rect x="64" y="6" width="12" height="14" rx="2" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="64" y="120" width="12" height="14" rx="2" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="23" y="32" width="12" height="14" rx="2" transform="rotate(60 29 39)" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="105" y="80" width="12" height="14" rx="2" transform="rotate(60 111 87)" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="105" y="32" width="12" height="14" rx="2" transform="rotate(-60 111 39)" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="23" y="80" width="12" height="14" rx="2" transform="rotate(-60 29 87)" fill="rgba(56, 189, 248, 0.2)" />
+          <line x1="70" y1="22" x2="70" y2="48" stroke="rgba(56, 189, 248, 0.22)" stroke-width="5" stroke-linecap="round" />
+          <line x1="70" y1="92" x2="70" y2="118" stroke="rgba(56, 189, 248, 0.22)" stroke-width="5" stroke-linecap="round" />
+          <line x1="26" y1="44" x2="48" y2="57" stroke="rgba(56, 189, 248, 0.22)" stroke-width="5" stroke-linecap="round" />
+          <line x1="92" y1="83" x2="114" y2="96" stroke="rgba(56, 189, 248, 0.22)" stroke-width="5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Machinery Gear Assembly: Cluster B (Bottom-Left Auxiliary) -->
+    <div class="machinery-gear-cluster gear-cluster-bottom-left">
+      <svg class="gear-svg gear-pinion-small" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+        <g class="gear-rotate-cw-fast">
+          <circle cx="45" cy="45" r="34" fill="none" stroke="rgba(56, 189, 248, 0.16)" stroke-width="2" />
+          <circle cx="45" cy="45" r="30" fill="rgba(15, 23, 42, 0.35)" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2" />
+          <circle cx="45" cy="45" r="14" fill="rgba(11, 19, 43, 0.6)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="2" />
+          <circle cx="45" cy="45" r="5" fill="rgba(56, 189, 248, 0.4)" />
+          <rect x="40" y="4" width="10" height="10" rx="2" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="40" y="76" width="10" height="10" rx="2" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="4" y="40" width="10" height="10" rx="2" fill="rgba(56, 189, 248, 0.2)" />
+          <rect x="76" y="40" width="10" height="10" rx="2" fill="rgba(56, 189, 248, 0.2)" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Mechanical Hydraulic Actuator / Piston Movement (Left Margin) -->
+    <div class="hydraulic-actuator">
+      <div class="actuator-cylinder">
+        <div class="actuator-collar"></div>
+        <div class="actuator-shaft"></div>
+        <div class="actuator-piston-head"></div>
+      </div>
+      <div class="actuator-status-beacon">
+        <span class="beacon-glow"></span>
+      </div>
+    </div>
+
+    <!-- Moving Conveyor Belt System (Bottom Background) -->
+    <div class="factory-conveyor-system">
+      <div class="conveyor-line-glow"></div>
+      <div class="conveyor-track">
+        <div class="conveyor-belt"></div>
+        <div class="conveyor-rollers">
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+          <span class="roller"></span>
+        </div>
+        <!-- Moving Pallets with Cargo -->
+        <div class="conveyor-pallet pallet-1">
+          <div class="pallet-base"></div>
+          <div class="pallet-cargo cargo-box"></div>
+          <div class="cargo-indicator"></div>
+        </div>
+        <div class="conveyor-pallet pallet-2">
+          <div class="pallet-base"></div>
+          <div class="pallet-cargo cargo-cylinder"></div>
+          <div class="cargo-indicator"></div>
+        </div>
+        <div class="conveyor-pallet pallet-3">
+          <div class="pallet-base"></div>
+          <div class="pallet-cargo cargo-crate"></div>
+          <div class="cargo-indicator"></div>
+        </div>
+      </div>
+      <div class="conveyor-frame"></div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-2">
+    <div class="container-fluid px-3">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <span class="badge bg-indigo p-2"><i class="bi bi-shield-lock-fill fs-5"></i></span>
+        <div>
+          <div class="fw-bold tracking-tight text-white lh-1">Manufacturing Assistant</div>
+          <small class="text-secondary" style="font-size: 0.75rem;">SUPERVISOR OPERATIONS PORTAL</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navContent">
+        <!-- Live Shift Indicator -->
+        <div class="d-flex align-items-center gap-2 my-2 my-lg-0 ms-lg-4 text-light">
+          <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary px-2 py-1">
+            <i class="bi bi-clock-history me-1"></i>Shift 1 (06:00 - 14:00)
+          </span>
+          <span id="liveClock" class="font-monospace small text-muted">--:--:--</span>
+        </div>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+          <li class="nav-item">
+            <button class="btn btn-sm btn-outline-info text-nowrap" data-bs-toggle="modal" data-bs-target="#broadcastModal">
+              <i class="bi bi-megaphone-fill me-1"></i> Broadcast Floor Notice
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-sm btn-danger text-nowrap position-relative" id="pendingAlertsBtn" onclick="switchToTab('incidents-tab')">
+              <i class="bi bi-bell-fill me-1"></i> Incidents
+              <span id="incidentBadgeCount" class="badge bg-warning text-dark ms-1">3</span>
+            </button>
+          </li>
+          <li class="nav-item border-start border-secondary ps-lg-2 ms-lg-1">
+            <div class="d-flex align-items-center gap-2 text-light">
+              <div class="avatar bg-indigo text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                <i class="bi bi-person-badge"></i>
+              </div>
+              <div class="d-none d-xl-block lh-1">
+                <div class="small fw-bold">Elena Rostova</div>
+                <small class="text-secondary" style="font-size: 0.7rem;">Shift Operations Lead</small>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard Container -->
+  <div class="container-fluid py-3 px-3">
+    
+    <!-- Top Metrics Row -->
+    <div class="row g-3 mb-3">
+      <!-- Metric 1: Total Machines -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body p-3 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Floor Machinery</span>
+              <h3 class="fw-bold mb-0 mt-1">24 <small class="text-muted fs-6">Units</small></h3>
+              <div class="small mt-1">
+                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>21 Active</span>
+                <span class="text-warning fw-bold ms-2"><i class="bi bi-exclamation-circle-fill me-1"></i>2 Warn</span>
+                <span class="text-danger fw-bold ms-2"><i class="bi bi-x-circle-fill me-1"></i>1 Down</span>
+              </div>
+            </div>
+            <div class="metric-icon-box bg-primary-subtle text-primary rounded-3 p-3">
+              <i class="bi bi-hdd-rack-fill fs-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric 2: Open Sign-offs -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body p-3 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Pending Sign-Offs</span>
+              <h3 class="fw-bold mb-0 mt-1 text-danger">3 <small class="text-muted fs-6">Requests</small></h3>
+              <div class="small mt-1 text-danger">
+                <i class="bi bi-shield-exclamation me-1"></i>Requires Supervisor Approval
+              </div>
+            </div>
+            <div class="metric-icon-box bg-danger-subtle text-danger rounded-3 p-3">
+              <i class="bi bi-clipboard-check-fill fs-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric 3: AI Copilot Inquiries -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body p-3 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">AI Copilot Queries</span>
+              <h3 class="fw-bold mb-0 mt-1">112 <small class="text-muted fs-6">Today</small></h3>
+              <div class="small mt-1 text-success">
+                <i class="bi bi-arrow-up-right me-1"></i>97.2% Grounded in Manuals
+              </div>
+            </div>
+            <div class="metric-icon-box bg-success-subtle text-success rounded-3 p-3">
+              <i class="bi bi-cpu-fill fs-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric 4: Safety & SOP Compliance -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body p-3 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Safety & LOTO Index</span>
+              <h3 class="fw-bold mb-0 mt-1 text-success">99.4%</h3>
+              <div class="small mt-1 text-muted">
+                <i class="bi bi-shield-check me-1 text-success"></i>Zero Critical Protocol Breaches
+              </div>
+            </div>
+            <div class="metric-icon-box bg-warning-subtle text-warning rounded-3 p-3">
+              <i class="bi bi-shield-fill-check fs-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header border-bottom p-0">
+        <ul class="nav nav-tabs card-header-tabs mx-3 mt-1" id="supervisorTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active py-2 fw-semibold" id="floor-tab" data-bs-toggle="tab" data-bs-target="#floor-pane" type="button" role="tab">
+              <i class="bi bi-grid-3x3-gap-fill me-1"></i> Floor Telemetry & Assets
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold position-relative" id="incidents-tab" data-bs-toggle="tab" data-bs-target="#incidents-pane" type="button" role="tab">
+              <i class="bi bi-exclamation-octagon-fill me-1"></i> Maintenance & Sign-offs
+              <span class="badge bg-danger ms-1">3</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold" id="rag-tab" data-bs-toggle="tab" data-bs-target="#rag-pane" type="button" role="tab">
+              <i class="bi bi-journal-code me-1"></i> AI Queries & Manual Indexing
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold" id="shift-tab" data-bs-toggle="tab" data-bs-target="#shift-pane" type="button" role="tab">
+              <i class="bi bi-card-checklist me-1"></i> Shift Handover & Logs
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card-body p-3">
+        <div class="tab-content" id="supervisorTabsContent">
+          
+          <!-- TAB 1: FLOOR TELEMETRY & ASSETS -->
+          <div class="tab-pane fade show active" id="floor-pane" role="tabpanel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted fw-bold">Filter by Status:</span>
+                <div class="btn-group btn-group-sm" role="group" id="filterStatusGroup">
+                  <button type="button" class="btn btn-outline-secondary active" data-filter="all">All (4)</button>
+                  <button type="button" class="btn btn-outline-success" data-filter="Operational">Operational (2)</button>
+                  <button type="button" class="btn btn-outline-warning" data-filter="Warning">Warning (1)</button>
+                  <button type="button" class="btn btn-outline-danger" data-filter="Maintenance">Maintenance (1)</button>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <input type="text" id="machineSearchInput" class="form-control form-control-sm" placeholder="Search machine, line, or ID...">
+              </div>
+            </div>
+
+            <!-- Machine Grid -->
+            <div class="row g-3" id="machineCardsGrid">
+              
+              <!-- Machine 1: CNC Milling Station -->
+              <div class="col-md-6 col-xl-3 machine-card-col" data-status="Warning" data-name="CNC Milling Station A-102">
+                <div class="card h-100 border-start border-4 border-warning shadow-sm">
+                  <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i>Warning</span>
+                      <small class="text-muted font-monospace">Line 1 &bull; Bay A</small>
+                    </div>
+                    <h6 class="fw-bold mb-1">CNC Milling Station A-102</h6>
+                    <small class="text-muted d-block mb-3">Operator: Alex Rivera (Field Eng.)</small>
+                    
+                    <div class="machine-telemetry-box p-2 rounded small mb-3">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Spindle Temp:</span>
+                        <strong class="text-danger">78.4 °C (High)</strong>
+                      </div>
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Vibration:</span>
+                        <strong class="text-warning">4.2 mm/s</strong>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <span class="text-muted">Active Alert:</span>
+                        <span class="badge bg-danger-subtle text-danger">E-304 Thermal</span>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-outline-primary flex-grow-1" onclick="viewMachineDetails('CNC-102')">
+                        <i class="bi bi-eye me-1"></i> Details
+                      </button>
+                      <button class="btn btn-sm btn-warning" onclick="openSignOffModal('CNC Milling Station A-102', 'Error E-304 Thermal Spindle Overload')">
+                        <i class="bi bi-pencil-square me-1"></i> Sign-Off
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Machine 2: Hydraulic Press Unit -->
+              <div class="col-md-6 col-xl-3 machine-card-col" data-status="Operational" data-name="Hydraulic Press Unit HP-400">
+                <div class="card h-100 border-start border-4 border-success shadow-sm">
+                  <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Operational</span>
+                      <small class="text-muted font-monospace">Line 1 &bull; Bay C</small>
+                    </div>
+                    <h6 class="fw-bold mb-1">Hydraulic Press Unit HP-400</h6>
+                    <small class="text-muted d-block mb-3">Operator: Marcus Chen</small>
+                    
+                    <div class="machine-telemetry-box p-2 rounded small mb-3">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Pressure:</span>
+                        <strong class="text-primary">210 bar (Nominal)</strong>
+                      </div>
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Cycle Count:</span>
+                        <strong>1,420 / 2,000</strong>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <span class="text-muted">Health:</span>
+                        <span class="text-success fw-bold">98% Optimal</span>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-outline-primary w-100" onclick="viewMachineDetails('HYD-400')">
+                        <i class="bi bi-eye me-1"></i> Telemetry & Logs
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Machine 3: Robotic Arm KUKA-R7 -->
+              <div class="col-md-6 col-xl-3 machine-card-col" data-status="Operational" data-name="Robotic Welding Arm KUKA-R7">
+                <div class="card h-100 border-start border-4 border-success shadow-sm">
+                  <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Operational</span>
+                      <small class="text-muted font-monospace">Line 2 &bull; Cell 4</small>
+                    </div>
+                    <h6 class="fw-bold mb-1">Robotic Welding Arm KUKA-R7</h6>
+                    <small class="text-muted d-block mb-3">Operator: Sarah Jenkins</small>
+                    
+                    <div class="machine-telemetry-box p-2 rounded small mb-3">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Arm Speed:</span>
+                        <strong>100% (Programmed)</strong>
+                      </div>
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Joint Temp:</span>
+                        <strong class="text-success">44.3 °C</strong>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <span class="text-muted">Safety Enclosure:</span>
+                        <span class="badge bg-success-subtle text-success">Interlocks Locked</span>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-outline-primary w-100" onclick="viewMachineDetails('ROB-07')">
+                        <i class="bi bi-eye me-1"></i> Telemetry & Logs
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Machine 4: Packaging Conveyor Line -->
+              <div class="col-md-6 col-xl-3 machine-card-col" data-status="Maintenance" data-name="Packaging Conveyor Line L-12">
+                <div class="card h-100 border-start border-4 border-danger shadow-sm">
+                  <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <span class="badge bg-danger"><i class="bi bi-tools me-1"></i>Maintenance</span>
+                      <small class="text-muted font-monospace">Line 2 &bull; Pack Bay</small>
+                    </div>
+                    <h6 class="fw-bold mb-1">Packaging Conveyor Line L-12</h6>
+                    <small class="text-muted d-block mb-3">Assigned: Dev Team</small>
+                    
+                    <div class="machine-telemetry-box p-2 rounded small mb-3">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Belt Status:</span>
+                        <strong class="text-danger">Tension Slip Detected</strong>
+                      </div>
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">LOTO Status:</span>
+                        <strong class="text-danger">Lockout Applied</strong>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <span class="text-muted">Sign-off:</span>
+                        <span class="badge bg-warning text-dark">Pending Review</span>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-danger w-100" onclick="openSignOffModal('Packaging Conveyor Line L-12', 'Belt Drive Tension Failure & LOTO Audit')">
+                        <i class="bi bi-shield-check me-1"></i> Review & Authorize
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TAB 2: MAINTENANCE & SIGN-OFFS -->
+          <div class="tab-pane fade" id="incidents-pane" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold mb-0"><i class="bi bi-card-checklist me-1 text-primary"></i> Incident Queue & Field Sign-Off Approvals</h6>
+              <span class="badge bg-primary">3 Incidents Awaiting Supervisor Review</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle border" id="incidentTable">
+                <thead class="table-dark">
+                  <tr class="small text-muted">
+                    <th>Ticket ID</th>
+                    <th>Station / Asset</th>
+                    <th>Reported By</th>
+                    <th>Severity</th>
+                    <th>Issue Summary & Copilot Advice</th>
+                    <th>Time</th>
+                    <th>Supervisor Action</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  <tr id="row-inc-101">
+                    <td class="fw-bold font-monospace">INC-8021</td>
+                    <td>CNC Milling Station A-102</td>
+                    <td>Alex Rivera</td>
+                    <td><span class="badge bg-danger">Critical</span></td>
+                    <td>
+                      <div>Spindle bearing thermal spike (78.4°C). Error code E-304.</div>
+                      <small class="text-muted">Copilot Advice: Coolant circuit flush & 25 min idle pause.</small>
+                    </td>
+                    <td>12 mins ago</td>
+                    <td>
+                      <button class="btn btn-sm btn-success py-1 px-2 me-1" onclick="approveIncident('row-inc-101', 'CNC Milling Station A-102')">
+                        <i class="bi bi-check-lg"></i> Sign Off
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="rejectIncident('row-inc-101')">
+                        <i class="bi bi-x-lg"></i> Escalate
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr id="row-inc-102">
+                    <td class="fw-bold font-monospace">INC-8019</td>
+                    <td>Packaging Conveyor Line L-12</td>
+                    <td>Dev Team</td>
+                    <td><span class="badge bg-warning text-dark">High</span></td>
+                    <td>
+                      <div>Belt tension slip on main drive pulley. LOTO initiated.</div>
+                      <small class="text-muted">Copilot Advice: Re-tension drive belt with 45 Nm torque.</small>
+                    </td>
+                    <td>45 mins ago</td>
+                    <td>
+                      <button class="btn btn-sm btn-success py-1 px-2 me-1" onclick="approveIncident('row-inc-102', 'Packaging Conveyor Line L-12')">
+                        <i class="bi bi-check-lg"></i> Sign Off
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="rejectIncident('row-inc-102')">
+                        <i class="bi bi-x-lg"></i> Escalate
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr id="row-inc-103">
+                    <td class="fw-bold font-monospace">INC-8014</td>
+                    <td>Hydraulic Press Unit HP-400</td>
+                    <td>Marcus Chen</td>
+                    <td><span class="badge bg-secondary">Medium</span></td>
+                    <td>
+                      <div>Hydraulic return filter cartridge differential pressure alert.</div>
+                      <small class="text-muted">Copilot Advice: Filter element replaced. Torqued to 45 Nm.</small>
+                    </td>
+                    <td>1 hr ago</td>
+                    <td>
+                      <button class="btn btn-sm btn-success py-1 px-2 me-1" onclick="approveIncident('row-inc-103', 'Hydraulic Press Unit HP-400')">
+                        <i class="bi bi-check-lg"></i> Sign Off
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="rejectIncident('row-inc-103')">
+                        <i class="bi bi-x-lg"></i> Escalate
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: AI QUERIES & RAG MANUAL INDEXING -->
+          <div class="tab-pane fade" id="rag-pane" role="tabpanel">
+            <div class="row g-3">
+              <div class="col-lg-7">
+                <div class="card border">
+                  <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-muted"><i class="bi bi-clock-history me-1"></i> Recent Field Engineer Queries (RAG Stream)</span>
+                    <span class="badge bg-success-subtle text-success">Live Auditing</span>
+                  </div>
+                  <div class="list-group list-group-flush small" id="ragQueriesStream">
+                    <div class="list-group-item py-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-primary">Alex Rivera &bull; CNC Station A-102</strong>
+                        <span class="badge bg-success-subtle text-success">Confidence: 97.4%</span>
+                      </div>
+                      <p class="mb-1"><em>"How do I troubleshoot Spindle Overheat Error E-304?"</em></p>
+                      <small class="text-muted"><i class="bi bi-journal-text me-1"></i>Cited: Manual-CNC-M102-v4.2.pdf, Section 3.2.4 (Page 142)</small>
+                    </div>
+
+                    <div class="list-group-item py-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-primary">Marcus Chen &bull; Hydraulic Press HP-400</strong>
+                        <span class="badge bg-success-subtle text-success">Confidence: 95.8%</span>
+                      </div>
+                      <p class="mb-1"><em>"What is the hydraulic filter replacement procedure and torque spec?"</em></p>
+                      <small class="text-muted"><i class="bi bi-journal-text me-1"></i>Cited: Manual-HP400-Hydraulics-v2.1.pdf, Section 4.1.8 (Page 89)</small>
+                    </div>
+
+                    <div class="list-group-item py-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-primary">Sarah Jenkins &bull; Robotic Arm KUKA-R7</strong>
+                        <span class="badge bg-success-subtle text-success">Confidence: 99.1%</span>
+                      </div>
+                      <p class="mb-1"><em>"Show Emergency Shutdown and Lockout/Tagout (LOTO) checklist."</em></p>
+                      <small class="text-muted"><i class="bi bi-journal-text me-1"></i>Cited: Manual-KUKA-R7-Robotics-v3.0.pdf, Section 1.4 (Page 18)</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Manuals Indexed / Knowledge Health -->
+              <div class="col-lg-5">
+                <div class="card border">
+                  <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-muted"><i class="bi bi-database-check me-1"></i> Indexed Technical Manuals</span>
+                    <button class="btn btn-xs btn-outline-primary" onclick="triggerReindex()">
+                      <i class="bi bi-arrow-repeat me-1"></i> Re-index RAG
+                    </button>
+                  </div>
+                  <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                      <div>
+                        <strong>Manual-CNC-M102-v4.2.pdf</strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">248 Chunks &bull; Structure TOC parsed</div>
+                      </div>
+                      <span class="badge bg-success">Indexed</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                      <div>
+                        <strong>Manual-HP400-Hydraulics-v2.1.pdf</strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">190 Chunks &bull; Schematics tagged</div>
+                      </div>
+                      <span class="badge bg-success">Indexed</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                      <div>
+                        <strong>Manual-KUKA-R7-Robotics-v3.0.pdf</strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">310 Chunks &bull; Wiring diagrams parsed</div>
+                      </div>
+                      <span class="badge bg-success">Indexed</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                      <div>
+                        <strong>Manual-PackConveyor-L12-v1.8.pdf</strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">114 Chunks &bull; Safety rules parsed</div>
+                      </div>
+                      <span class="badge bg-success">Indexed</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: SHIFT HANDOVER & LOGS -->
+          <div class="tab-pane fade" id="shift-pane" role="tabpanel">
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <div class="card border">
+                  <div class="card-header py-2">
+                    <h6 class="fw-bold small text-muted mb-0"><i class="bi bi-pencil-square me-1"></i> Current Shift Handover Log (Shift 1 -> Shift 2)</h6>
+                  </div>
+                  <div class="card-body p-3">
+                    <form id="handoverForm">
+                      <div class="mb-3">
+                        <label class="form-label small fw-semibold">Outgoing Supervisor Notes</label>
+                        <textarea id="handoverNotes" class="form-control form-control-sm" rows="4" placeholder="Detail any active machinery anomalies, waiting parts, or scheduled maintenance..." required>Line 1 CNC Station A-102 showed thermal error E-304 at 11:20 AM. Coolant flushing performed. Advise next shift to inspect reservoir level at 15:00. Conveyor L-12 requires secondary belt alignment check before full load test.</textarea>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label small fw-semibold">Critical Machinery Handover Status</label>
+                        <div class="form-check form-check-inline small">
+                          <input class="form-check-input" type="checkbox" id="checkLotoVerified" checked>
+                          <label class="form-check-label" for="checkLotoVerified">LOTO locks accounted for</label>
+                        </div>
+                        <div class="form-check form-check-inline small">
+                          <input class="form-check-input" type="checkbox" id="checkPpeVerified" checked>
+                          <label class="form-check-label" for="checkPpeVerified">PPE compliance verified</label>
+                        </div>
+                      </div>
+
+                      <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-save me-1"></i> Save & Publish Shift Handover
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="card border">
+                  <div class="card-header py-2">
+                    <h6 class="fw-bold small text-muted mb-0"><i class="bi bi-clock-history me-1"></i> Shift Handover Archive</h6>
+                  </div>
+                  <div class="list-group list-group-flush small" id="handoverArchiveList">
+                    <div class="list-group-item py-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>Shift 3 (Graveyard) &bull; Lead: Davis M.</strong>
+                        <span class="text-muted">Today, 05:45 AM</span>
+                      </div>
+                      <p class="mb-0 text-muted">All CNC lines operated at 94% OEE. Tool change completed on Spindle #3. No safety incidents recorded.</p>
+                    </div>
+
+                    <div class="list-group-item py-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>Shift 2 (Evening) &bull; Lead: Elena Rostova</strong>
+                        <span class="text-muted">Yesterday, 21:50 PM</span>
+                      </div>
+                      <p class="mb-0 text-muted">Hydraulic press HP-400 seal replacement scheduled for weekend. Preventative lubrication cycle complete.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal 1: Sign-Off / Work Order Approval Modal -->
+  <div class="modal fade" id="signOffModal" tabindex="-1" aria-labelledby="signOffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fs-6 fw-bold" id="signOffModalLabel">
+            <i class="bi bi-clipboard-check me-1"></i> Supervisor Authorization & Sign-Off
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="signOffForm">
+          <div class="modal-body p-3">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold text-muted">Target Asset:</label>
+              <input type="text" id="modalTargetAsset" class="form-control form-control-sm fw-bold" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">Incident / Action Description:</label>
+              <textarea id="modalTargetDesc" class="form-control form-control-sm" rows="2" readonly></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Supervisor Verification Check:</label>
+              <div class="form-check small mb-1">
+                <input class="form-check-input" type="checkbox" id="checkInspection" required checked>
+                <label class="form-check-label" for="checkInspection">I have physically or via telemetry verified the machine is cleared for operation.</label>
+              </div>
+              <div class="form-check small">
+                <input class="form-check-input" type="checkbox" id="checkSafety" required checked>
+                <label class="form-check-label" for="checkSafety">Safety interlocks and protective guards are restored.</label>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Supervisor Remarks / Sign-Off Comments</label>
+              <input type="text" id="signOffNotes" class="form-control form-control-sm" placeholder="e.g. Approved for production. Monitored for 15 mins." required value="Inspection verified. Safe to resume production at standard feed rate.">
+            </div>
+          </div>
+          <div class="modal-footer p-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="bi bi-check2-circle me-1"></i> Sign-Off & Clear Alarm
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Broadcast Announcement Modal -->
+  <div class="modal fade" id="broadcastModal" tabindex="-1" aria-labelledby="broadcastModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fs-6 fw-bold" id="broadcastModalLabel">
+            <i class="bi bi-broadcast me-1"></i> Broadcast Safety or Floor Advisory
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="broadcastForm">
+          <div class="modal-body p-3">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Recipient Target</label>
+              <select id="broadcastTarget" class="form-select form-select-sm">
+                <option value="All Lines">All Plant Lines & Engineers</option>
+                <option value="Line 1">Line 1 Operators Only</option>
+                <option value="Line 2">Line 2 Operators Only</option>
+                <option value="Maintenance Team">Maintenance Crew Only</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Advisory Priority</label>
+              <select id="broadcastPriority" class="form-select form-select-sm">
+                <option value="Normal">Normal Advisory</option>
+                <option value="High" selected>High Priority (Audible alert)</option>
+                <option value="Urgent">Urgent Safety Halt</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Message Text</label>
+              <textarea id="broadcastText" class="form-control form-control-sm" rows="3" placeholder="Enter message to broadcast across field engineer headsets and terminals..." required>Notice: Line 1 coolant chillers are undergoing routine switchover. Check local temperature indicators.</textarea>
+            </div>
+          </div>
+          <div class="modal-footer p-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="bi bi-send-fill me-1"></i> Broadcast Immediately
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Machine Details Modal -->
+  <div class="modal fade" id="machineDetailsModal" tabindex="-1" aria-labelledby="machineDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fs-6 fw-bold" id="machineDetailsModalLabel">
+            <i class="bi bi-cpu me-1"></i> Machine Telemetry Inspection: <span id="detailMachineName">Asset</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="card border p-3">
+                <h6 class="fw-bold small text-muted text-uppercase mb-2">Operational State</h6>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted small">Status:</span>
+                  <span id="detailStatus" class="badge bg-success">Operational</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted small">Current Temperature:</span>
+                  <span id="detailTemp" class="fw-bold small">45 °C</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted small">Rotational Speed:</span>
+                  <span id="detailRPM" class="fw-bold small">3,200 RPM</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                  <span class="text-muted small">Vibration Velocity:</span>
+                  <span id="detailVib" class="fw-bold small">1.2 mm/s</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card border p-3">
+                <h6 class="fw-bold small text-muted text-uppercase mb-2">Technical Documentation Coverage</h6>
+                <div class="small mb-2">
+                  <span class="text-muted">Associated Manual:</span>
+                  <div id="detailManual" class="fw-bold text-primary font-monospace mt-1">Manual-Asset.pdf</div>
+                </div>
+                <div class="small mb-2">
+                  <span class="text-muted">RAG Semantic Chunks:</span>
+                  <span class="badge bg-secondary-subtle text-secondary border ms-1">240 Chunks Indexed</span>
+                </div>
+                <div class="alert alert-info py-2 px-3 small mb-0">
+                  <i class="bi bi-info-circle me-1"></i> Structure-aware parser synchronized with mechanical schematics and error registers.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer p-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="supervisorToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="supervisorToastMsg">
+          Supervisor operation completed.
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>
+
