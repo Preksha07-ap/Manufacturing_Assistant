@@ -80,7 +80,7 @@ function initModuleNavigation() {
     const moduleSections = document.querySelectorAll('.dashboard-module-view');
     const breadcrumbCurrent = document.getElementById('breadcrumb-module');
 
-    window.switchToModule = function(targetModuleId) {
+    window.switchToModule = function (targetModuleId) {
         navLinks.forEach((l) => {
             if (l.getAttribute('data-module') === targetModuleId) {
                 l.classList.add('active');
@@ -248,7 +248,7 @@ function renderActivityLogs(logs) {
  */
 let usersData = [
     { id: 1, name: 'Lisha K G', email: 'admin@enterprise.com', role: 'Admin', department: 'Enterprise Operations', status: 'Active' },
-    { id: 2, name: 'Chotu Tech', email: 'engineer@enterprise.com', role: 'Engineer', department: 'CNC Milling Division', status: 'Active' },
+    { id: 2, name: 'Chotu tech', email: 'engineer@enterprise.com', role: 'Engineer', department: 'CNC Milling Division', status: 'Active' },
     { id: 3, name: 'Elena Rostova', email: 'supervisor@enterprise.com', role: 'Supervisor', department: 'Plant Floor Operations', status: 'Active' }
 ];
 
@@ -318,7 +318,7 @@ function renderUsersTable() {
     }).join('');
 }
 
-window.toggleUserRole = function(id) {
+window.toggleUserRole = function (id) {
     const u = usersData.find(x => x.id === id);
     if (!u) return;
     const roles = ['Admin', 'Engineer', 'Supervisor'];
@@ -327,7 +327,7 @@ window.toggleUserRole = function(id) {
     renderUsersTable();
 };
 
-window.deleteUser = function(id) {
+window.deleteUser = function (id) {
     if (confirm('Are you sure you want to revoke this user account?')) {
         usersData = usersData.filter(x => x.id !== id);
         renderUsersTable();
@@ -394,7 +394,7 @@ function renderProductTypesTable() {
     `).join('');
 }
 
-window.deleteProductType = function(idx) {
+window.deleteProductType = function (idx) {
     if (confirm('Delete this registered product type?')) {
         productTypesData.splice(idx, 1);
         renderProductTypesTable();
