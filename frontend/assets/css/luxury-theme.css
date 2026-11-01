@@ -617,7 +617,8 @@ body {
 }
 
 /* Pinned Wave Curve SVG at bottom of KPI Card */
-.kpi-wave-graphic {
+.kpi-wave-graphic,
+.stat-card-wave {
     position: absolute;
     bottom: 0;
     right: 0;
