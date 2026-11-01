@@ -148,23 +148,25 @@ async function initOverviewStats() {
     if (countManuals) countManuals.textContent = '68';
     if (countIndexed) countIndexed.textContent = '65';
 
-    // Populate Overview Recent Activities Timeline
+    // Populate Overview Recent Activities Timeline with Image 1 Exact Node Design
     const activitiesEl = document.getElementById('overview-recent-activities');
     if (activitiesEl) {
         const events = [
-            { icon: 'bi-file-earmark-check text-success', title: 'Haas UMC-750 Manual indexed (612 chunks)', time: '10 mins ago' },
-            { icon: 'bi-shield-check text-info', title: 'Supervisor Elena sign-off approved (Line 4)', time: '42 mins ago' },
-            { icon: 'bi-cpu text-warning', title: 'Fanuc ARC Mate telemetry synced to Qdrant', time: '2 hours ago' },
-            { icon: 'bi-person-plus text-primary', title: 'New Field Engineer credential registered', time: '4 hours ago' }
+            { circleClass: 'green', icon: 'bi-file-earmark-check', title: 'Haas UMC-750 Manual indexed (612 chunks)', time: '10 mins ago' },
+            { circleClass: 'blue', icon: 'bi-shield-check', title: 'Supervisor Elena sign-off approved (Line 4)', time: '42 mins ago' },
+            { circleClass: 'gold', icon: 'bi-gear', title: 'Fanuc ARC Mate telemetry synced to Qdrant', time: '2 hours ago' },
+            { circleClass: 'grey', icon: 'bi-people', title: 'New Field Engineer credential registered', time: '4 hours ago' }
         ];
 
         activitiesEl.innerHTML = events.map(ev => `
-            <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-secondary border-opacity-10">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi ${ev.icon} fs-5"></i>
-                    <span class="small text-white">${ev.title}</span>
+            <div class="timeline-event-row">
+                <div class="timeline-node-circle ${ev.circleClass}">
+                    <i class="bi ${ev.icon}"></i>
                 </div>
-                <small class="text-muted">${ev.time}</small>
+                <div class="timeline-event-body">
+                    <span class="timeline-event-text">${ev.title}</span>
+                    <span class="timeline-event-time">${ev.time}</span>
+                </div>
             </div>
         `).join('');
     }

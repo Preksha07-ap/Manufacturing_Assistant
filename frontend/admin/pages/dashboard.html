@@ -16,10 +16,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/luxury-theme.css">
     <!-- Custom Admin Stylesheet -->
-    <link rel="stylesheet" href="../../assets/css/shared-theme.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
+    <!-- Ambient Industrial Skyline & Golden Ribbon Backdrop -->
+    <div class="lux-skyline-backdrop" aria-hidden="true"></div>
     <div class="admin-layout">
         <!-- ==========================================================================
              1. Sidebar Navigation
@@ -28,11 +29,11 @@
             <div class="sidebar-header">
                 <a href="dashboard.html" class="sidebar-brand text-decoration-none d-flex align-items-center gap-2">
                     <div class="sidebar-brand-icon">
-                        <i class="bi bi-cpu-fill"></i>
+                        <i class="bi bi-gear-fill"></i>
                     </div>
                     <div class="lh-1">
-                        <div class="fw-bold text-white small">Manufacturing Assistant</div>
-                        <div class="role-badge-pill role-badge-admin mt-1" style="font-size: 0.62rem; padding: 0.12rem 0.45rem;">ADMIN CONSOLE</div>
+                        <div class="sidebar-brand-title">Manufacturing Assistant</div>
+                        <div class="sidebar-brand-sub">ADMIN CONSOLE</div>
                     </div>
                 </a>
             </div>
@@ -40,7 +41,7 @@
             <nav class="sidebar-nav">
                 <div class="nav-section-label">Main Console</div>
                 <a href="#overview" class="sidebar-link active" data-module="overview">
-                    <i class="bi bi-grid-1x2-fill"></i>
+                    <i class="bi bi-grid-fill"></i>
                     <span>Overview</span>
                 </a>
                 <a href="#machines" class="sidebar-link" data-module="machines">
@@ -97,15 +98,15 @@
                     <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle navigation">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <div class="topbar-breadcrumbs d-none d-md-flex align-items-center gap-1 text-nowrap">
+                    <div class="topbar-breadcrumbs d-none d-md-flex align-items-center gap-2 text-nowrap">
                         <span>Console</span> <span class="text-muted">/</span> <span class="current" id="breadcrumb-module">Overview</span>
                     </div>
                 </div>
 
                 <div class="topbar-right d-flex align-items-center gap-3 text-nowrap flex-nowrap">
-                    <div class="system-status-indicator d-none d-sm-flex">
+                    <div class="system-status-indicator d-none d-sm-inline-flex">
                         <span class="status-dot"></span>
-                        <span>Django REST API Connected</span>
+                        <span>System Online</span>
                     </div>
 
                     <div class="user-profile-badge">
@@ -114,8 +115,9 @@
                             <div class="fw-semibold lh-1" id="topbar-user-email">admin@enterprise.com</div>
                             <span class="role-pill" id="topbar-user-role">ADMIN</span>
                         </div>
+                        <i class="bi bi-chevron-down ms-1 text-muted" style="font-size: 0.72rem;"></i>
                     </div>
-                    <a href="../index.html" class="btn-signout-unified ms-2" title="Sign Out">
+                    <a href="../index.html" class="btn-signout-unified ms-1" title="Sign Out">
                         <i class="bi bi-box-arrow-left"></i>
                         <span class="d-none d-md-inline">Sign Out</span>
                     </a>
@@ -130,154 +132,228 @@
                 <section id="module-overview" class="dashboard-module-view">
                     <div id="overview-notice-container"></div>
 
-                    <div class="section-header">
-                        <div>
-                            <h2 class="section-title">
-                                <i class="bi bi-speedometer2 text-info"></i> Operations Overview
-                            </h2>
-                            <p class="section-subtitle">Real-time status of manufacturing machinery, ingested technical manuals, and AI intelligence indexing.</p>
+                    <!-- Page Header with Left Gold Accent Bar -->
+                    <div class="lux-page-header">
+                        <div class="lux-title-group">
+                            <h2 class="lux-page-title">Operations Overview</h2>
+                            <p class="lux-page-subtitle">Real-time status of manufacturing machinery, manuals, and AI intelligence indexing.</p>
                         </div>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-secondary-glass" onclick="document.querySelector('[data-module=\'manuals\']').click()">
+                        <div class="d-flex align-items-center gap-3">
+                            <button class="btn-upload-manual" onclick="document.querySelector('[data-module=\'manuals\']').click()">
                                 <i class="bi bi-cloud-arrow-up"></i> Upload Manual
                             </button>
-                            <button class="btn btn-primary-glass" data-bs-toggle="modal" data-bs-target="#addMachineModal">
-                                <i class="bi bi-plus-circle"></i> Add Equipment
+                            <button class="btn-add-equipment" data-bs-toggle="modal" data-bs-target="#addMachineModal">
+                                <i class="bi bi-plus-circle-fill"></i> Add Equipment
                             </button>
                         </div>
                     </div>
 
-                    <!-- Statistics Cards Grid (5 Clean Clickable KPI Cards) -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-sm-6 col-xl-2-4 col-lg-4" style="flex: 0 0 auto; width: 20%;">
-                            <div class="kpi-card-unified h-100" id="kpi-card-machines">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="kpi-label mb-0">Total Machines</span>
-                                    <div class="metric-icon-box metric-icon-blue p-2 rounded-2">
-                                        <i class="bi bi-gear-wide-connected fs-5"></i>
+                    <!-- Exactly 4 KPI Cards Grid from Reference Image 1 -->
+                    <div class="kpi-row-exact">
+                        <!-- Card 1: Total Machines -->
+                        <div class="lux-kpi-card" id="kpi-card-machines">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-robot"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Total Machines</span>
+                                        <span class="kpi-metric-number" id="stat-total-machines">24</span>
                                     </div>
                                 </div>
-                                <div class="kpi-value" id="stat-total-machines">0</div>
-                                <div class="small text-info mt-1"><i class="bi bi-cursor-fill me-1"></i>Click to view</div>
+                                <div class="kpi-trend-pill up">
+                                    <i class="bi bi-arrow-up-short fs-6"></i> 12% from last month
+                                </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
 
-                        <div class="col-sm-6 col-xl-2-4 col-lg-4" style="flex: 0 0 auto; width: 20%;">
-                            <div class="kpi-card-unified h-100" id="kpi-card-manuals">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="kpi-label mb-0">Uploaded Manuals</span>
-                                    <div class="metric-icon-box metric-icon-emerald p-2 rounded-2">
-                                        <i class="bi bi-file-earmark-pdf fs-5"></i>
+                        <!-- Card 2: Uploaded Manuals -->
+                        <div class="lux-kpi-card" id="kpi-card-manuals">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Uploaded Manuals</span>
+                                        <span class="kpi-metric-number" id="stat-total-manuals">68</span>
                                     </div>
                                 </div>
-                                <div class="kpi-value" id="stat-total-manuals">0</div>
-                                <div class="small text-success mt-1"><i class="bi bi-cursor-fill me-1"></i>Click to view</div>
+                                <div class="kpi-trend-pill up">
+                                    <i class="bi bi-arrow-up-short fs-6"></i> 8% from last month
+                                </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
 
-                        <div class="col-sm-6 col-xl-2-4 col-lg-4" style="flex: 0 0 auto; width: 20%;">
-                            <div class="kpi-card-unified h-100" id="kpi-card-indexed">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="kpi-label mb-0">Indexed Manuals</span>
-                                    <div class="metric-icon-box metric-icon-purple p-2 rounded-2">
-                                        <i class="bi bi-database-check fs-5"></i>
+                        <!-- Card 3: Indexed Manuals -->
+                        <div class="lux-kpi-card" id="kpi-card-indexed">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-shield-check"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Indexed Manuals</span>
+                                        <span class="kpi-metric-number" id="stat-indexed-manuals">65</span>
                                     </div>
                                 </div>
-                                <div class="kpi-value text-success" id="stat-indexed-manuals">0</div>
-                                <div class="small text-white-50 mt-1">Ready for search</div>
+                                <div class="kpi-trend-pill up">
+                                    <i class="bi bi-arrow-up-short fs-6"></i> 10% from last month
+                                </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
 
-                        <div class="col-sm-6 col-xl-2-4 col-lg-4" style="flex: 0 0 auto; width: 20%;">
-                            <div class="kpi-card-unified h-100" id="kpi-card-failed">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="kpi-label mb-0">Failed Manuals</span>
-                                    <div class="metric-icon-box metric-icon-amber p-2 rounded-2" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">
-                                        <i class="bi bi-exclamation-octagon fs-5"></i>
+                        <!-- Card 4: Failed Manuals -->
+                        <div class="lux-kpi-card" id="kpi-card-failed">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Failed Manuals</span>
+                                        <span class="kpi-metric-number" id="stat-failed-manuals">0</span>
                                     </div>
                                 </div>
-                                <div class="kpi-value text-danger" id="stat-failed-manuals">0</div>
-                                <div class="small text-danger mt-1">Requires retry</div>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-6 col-xl-2-4 col-lg-4" style="flex: 0 0 auto; width: 20%;">
-                            <div class="kpi-card-unified h-100" id="kpi-card-users">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="kpi-label mb-0">Registered Users</span>
-                                    <div class="metric-icon-box metric-icon-blue p-2 rounded-2">
-                                        <i class="bi bi-people fs-5"></i>
-                                    </div>
+                                <div class="kpi-trend-pill neutral">
+                                    <i class="bi bi-arrow-down-short fs-6"></i> No change
                                 </div>
-                                <div class="kpi-value" id="stat-total-users">0</div>
-                                <div class="small text-info mt-1"><i class="bi bi-cursor-fill me-1"></i>3 Roles active</div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
                     </div>
 
-                    <!-- Overview Modules Preview (Machines & Recent Activities) -->
-                    <div class="row g-4 mb-4">
-                        <div class="col-lg-7">
-                            <div class="glass-panel h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h5 class="fw-bold mb-0 text-white">
-                                        <i class="bi bi-cpu text-info me-2"></i>Active Plant Machinery
-                                    </h5>
-                                    <a href="#machines" onclick="document.querySelector('[data-module=\'machines\']').click()" class="text-info text-decoration-none small">
-                                        View All Machines <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table-glass">
-                                        <thead>
-                                            <tr>
-                                                <th>Equipment ID</th>
-                                                <th>Model</th>
-                                                <th>Department</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td><span class="text-white fw-medium">MCH-001</span></td>
-                                                <td>Haas UMC-750 5-Axis</td>
-                                                <td>Precision Machining</td>
-                                                <td><span class="status-pill status-operational">Operational</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><span class="text-white fw-medium">MCH-002</span></td>
-                                                <td>Schuler ABL-500 Press</td>
-                                                <td>Metal Stamping</td>
-                                                <td><span class="status-pill status-maintenance">Maintenance</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><span class="text-white fw-medium">MCH-003</span></td>
-                                                <td>Fanuc ARC Mate 120iD</td>
-                                                <td>Welding &amp; Assembly</td>
-                                                <td><span class="status-pill status-operational">Operational</span></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                    <!-- Lower Section: Active Machinery & Recent Activities Grid -->
+                    <div class="lux-modules-grid">
+                        <!-- Left Panel: Active Plant Machinery -->
+                        <div class="lux-panel">
+                            <div class="lux-panel-header">
+                                <h5 class="lux-panel-title">
+                                    <i class="bi bi-buildings"></i> Active Plant Machinery
+                                </h5>
+                                <a href="#machines" onclick="document.querySelector('[data-module=\'machines\']').click()" class="lux-panel-link">
+                                    View All Machines <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                            <div class="lux-table-wrapper">
+                                <table class="lux-table">
+                                    <thead>
+                                        <tr>
+                                            <th>EQUIPMENT ID</th>
+                                            <th>MODEL</th>
+                                            <th>DEPARTMENT</th>
+                                            <th>STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="equipment-id-cell">
+                                                    <img src="../../assets/images/cnc_5axis_milling_machine.jpg" alt="Machine" class="machine-thumbnail">
+                                                    <span class="equipment-code">MCH-001</span>
+                                                </div>
+                                            </td>
+                                            <td>Haas UMC-750 5-Axis</td>
+                                            <td>Precision Machining</td>
+                                            <td>
+                                                <span class="status-pill-dark operational">
+                                                    <span class="status-dot"></span> Operational
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="equipment-id-cell">
+                                                    <img src="../../assets/images/cnc_5axis_milling_machine.jpg" alt="Machine" class="machine-thumbnail">
+                                                    <span class="equipment-code">MCH-002</span>
+                                                </div>
+                                            </td>
+                                            <td>Schuler ABL-500 Press</td>
+                                            <td>Metal Stamping</td>
+                                            <td>
+                                                <span class="status-pill-dark maintenance">
+                                                    <span class="status-dot"></span> Maintenance
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="equipment-id-cell">
+                                                    <img src="../../assets/images/cnc_5axis_milling_machine.jpg" alt="Machine" class="machine-thumbnail">
+                                                    <span class="equipment-code">MCH-003</span>
+                                                </div>
+                                            </td>
+                                            <td>Fanuc ARC Mate 120iD</td>
+                                            <td>Welding &amp; Assembly</td>
+                                            <td>
+                                                <span class="status-pill-dark operational">
+                                                    <span class="status-dot"></span> Operational
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
 
-                        <div class="col-lg-5">
-                            <div class="glass-panel h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h5 class="fw-bold mb-0 text-white">
-                                        <i class="bi bi-clock-history text-info me-2"></i>Recent Administrative Activities
-                                    </h5>
-                                    <a href="#logs" onclick="document.querySelector('[data-module=\'logs\']').click()" class="text-info text-decoration-none small">
-                                        All Logs <i class="bi bi-chevron-right"></i>
-                                    </a>
+                        <!-- Right Panel: Recent Activities -->
+                        <div class="lux-panel">
+                            <div class="lux-panel-header">
+                                <h5 class="lux-panel-title">
+                                    <i class="bi bi-clock"></i> Recent Activities
+                                </h5>
+                                <a href="#logs" onclick="document.querySelector('[data-module=\'logs\']').click()" class="lux-panel-link">
+                                    View All <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                            <div id="overview-recent-activities" class="timeline-stream">
+                                <!-- Event 1 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle green">
+                                        <i class="bi bi-file-earmark-check"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">Haas UMC-750 Manual indexed (612 chunks)</span>
+                                        <span class="timeline-event-time">10 mins ago</span>
+                                    </div>
                                 </div>
-                                <div id="overview-recent-activities" class="timeline-list">
-                                    <div class="text-center py-4 text-muted small">Loading administrative audit events...</div>
+                                <!-- Event 2 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle blue">
+                                        <i class="bi bi-shield-check"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">Supervisor Elena sign-off approved (Line 4)</span>
+                                        <span class="timeline-event-time">42 mins ago</span>
+                                    </div>
+                                </div>
+                                <!-- Event 3 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle gold">
+                                        <i class="bi bi-gear"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">Fanuc ARC Mate telemetry synced to Qdrant</span>
+                                        <span class="timeline-event-time">2 hours ago</span>
+                                    </div>
+                                </div>
+                                <!-- Event 4 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle grey">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">New Field Engineer credential registered</span>
+                                        <span class="timeline-event-time">4 hours ago</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        </div>
+                    </div>
                 </section>
 
                 <!-- ==================================================================
