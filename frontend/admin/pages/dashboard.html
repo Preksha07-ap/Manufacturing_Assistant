@@ -450,29 +450,29 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label text-muted small mb-1">Manual Document Title *</label>
+                                <label class="form-label  small mb-1">Manual Document Title *</label>
                                 <input type="text" id="upload-manual-name" class="form-control form-control-glass" placeholder="e.g. Haas UMC-750 Operating Manual">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label text-muted small mb-1">Target Machine / Equipment *</label>
+                                <label class="form-label  small mb-1">Target Machine / Equipment *</label>
                                 <select id="upload-machine-select" class="form-select form-select-glass">
                                     <!-- Populated dynamically from backend -->
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label text-muted small mb-1">Machine Model</label>
+                                <label class="form-label  small mb-1">Machine Model</label>
                                 <input type="text" id="upload-manual-model" class="form-control form-control-glass" placeholder="Auto-populated or enter model">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label text-muted small mb-1">Manufacturer</label>
+                                <label class="form-label  small mb-1">Manufacturer</label>
                                 <input type="text" id="upload-manual-mfg" class="form-control form-control-glass" placeholder="Auto-populated or enter manufacturer">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label text-muted small mb-1">Manual Revision / Version *</label>
+                                <label class="form-label  small mb-1">Manual Revision / Version *</label>
                                 <input type="text" id="upload-manual-rev" class="form-control form-control-glass" value="1.0" placeholder="e.g. 1.0, 2.1">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label text-muted small mb-1">Document Category</label>
+                                <label class="form-label  small mb-1">Document Category</label>
                                 <select id="upload-manual-category" class="form-select form-select-glass">
                                     <option>Operator &amp; Maintenance Manual</option>
                                     <option>Electrical Schematic &amp; Wiring</option>
@@ -482,7 +482,7 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label text-muted small mb-1">Manual Description / Scope</label>
+                                <label class="form-label  small mb-1">Manual Description / Scope</label>
                                 <input type="text" id="upload-manual-desc" class="form-control form-control-glass" placeholder="Optional brief description of manual contents">
                             </div>
                         </div>
@@ -669,13 +669,13 @@
                         
                         <div class="row g-3 align-items-end mb-3">
                             <div class="col-md-4">
-                                <label class="form-label text-muted small">Select Target Machine</label>
+                                <label class="form-label  small">Select Target Machine</label>
                                 <select id="kb-search-machine-select" class="form-select form-select-glass">
                                     <!-- Populated dynamically -->
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label text-muted small">Technical Question or Search Term</label>
+                                <label class="form-label  small">Technical Question or Search Term</label>
                                 <input type="text" id="kb-search-query-input" class="form-control form-control-glass" placeholder="e.g. Spindle bearing replacement torque...">
                             </div>
                             <div class="col-md-2">
@@ -768,15 +768,15 @@
                             <div class="glass-panel">
                                 <h5 class="fw-bold text-white mb-3"><i class="bi bi-person-circle text-info me-2"></i>Administrator Profile</h5>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Full Name</label>
+                                    <label class="form-label  small">Full Name</label>
                                     <input type="text" class="form-control form-control-glass" value="Lisha K G" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Administrator Email</label>
+                                    <label class="form-label  small">Administrator Email</label>
                                     <input type="email" class="form-control form-control-glass" value="admin@manufacturing.com" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Assigned Privilege Tier</label>
+                                    <label class="form-label  small">Assigned Privilege Tier</label>
                                     <input type="text" class="form-control form-control-glass" value="FULL ADMIN ACCESS" readonly>
                                 </div>
                             </div>
@@ -786,19 +786,19 @@
                             <div class="glass-panel">
                                 <h5 class="fw-bold text-white mb-3"><i class="bi bi-hdd-network text-info me-2"></i>Backend REST API Configuration</h5>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Django REST API Base URL</label>
+                                    <label class="form-label  small">Django REST API Base URL</label>
                                     <input type="text" class="form-control form-control-glass" value="http://localhost:8000/api" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Token Storage Mechanism</label>
+                                    <label class="form-label  small">Token Storage Mechanism</label>
                                     <input type="text" class="form-control form-control-glass" value="sessionStorage (mma_auth_session)" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Database Status (MySQL/SQLite)</label>
+                                    <label class="form-label  small">Database Status (MySQL/SQLite)</label>
                                     <div class="fw-bold" id="settings-db-status">Checking...</div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Vector Database Status (Qdrant)</label>
+                                    <label class="form-label  small">Vector Database Status (Qdrant)</label>
                                     <div class="fw-bold" id="settings-qdrant-status">Checking...</div>
                                 </div>
                             </div>
@@ -824,23 +824,23 @@
                 <form id="add-machine-form">
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Equipment Name *</label>
+                            <label class="form-label  small">Equipment Name *</label>
                             <input type="text" name="machineName" class="form-control form-control-glass" placeholder="e.g. CNC Milling Center 5-Axis" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Model Specification *</label>
+                            <label class="form-label  small">Model Specification *</label>
                             <input type="text" name="machineModel" class="form-control form-control-glass" placeholder="e.g. Haas UMC-750" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Serial Number *</label>
+                            <label class="form-label  small">Serial Number *</label>
                             <input type="text" name="serialNumber" class="form-control form-control-glass" placeholder="e.g. SN-HAAS-2024-88" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Plant Department *</label>
+                            <label class="form-label  small">Plant Department *</label>
                             <input type="text" name="department" class="form-control form-control-glass" placeholder="e.g. Precision Machining Division" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Initial Operational Status</label>
+                            <label class="form-label  small">Initial Operational Status</label>
                             <select name="status" class="form-select form-select-glass">
                                 <option value="operational">Operational</option>
                                 <option value="maintenance">Under Maintenance</option>
@@ -894,27 +894,27 @@
                     <div class="modal-body">
                         <input type="hidden" name="edit_id">
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Equipment Name *</label>
+                            <label class="form-label  small">Equipment Name *</label>
                             <input type="text" name="edit_name" class="form-control form-control-glass" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Model Specification *</label>
+                            <label class="form-label  small">Model Specification *</label>
                             <input type="text" name="edit_model" class="form-control form-control-glass" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Manufacturer</label>
+                            <label class="form-label  small">Manufacturer</label>
                             <input type="text" name="edit_manufacturer" class="form-control form-control-glass">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Department / Location</label>
+                            <label class="form-label  small">Department / Location</label>
                             <input type="text" name="edit_department" class="form-control form-control-glass">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Serial Number</label>
+                            <label class="form-label  small">Serial Number</label>
                             <input type="text" name="edit_serial" class="form-control form-control-glass">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Operational Status</label>
+                            <label class="form-label  small">Operational Status</label>
                             <select name="edit_status" class="form-select form-select-glass">
                                 <option value="operational">Operational</option>
                                 <option value="maintenance">Under Maintenance</option>
@@ -943,15 +943,15 @@
                 <form id="create-user-form">
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Username *</label>
+                            <label class="form-label  small">Username *</label>
                             <input type="text" name="username" class="form-control form-control-glass" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Email Address *</label>
+                            <label class="form-label  small">Email Address *</label>
                             <input type="email" name="email" class="form-control form-control-glass" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Role *</label>
+                            <label class="form-label  small">Role *</label>
                             <select name="role" class="form-select form-select-glass" required>
                                 <option value="engineer">Engineer</option>
                                 <option value="supervisor">Supervisor</option>
@@ -959,11 +959,11 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Department / Shift</label>
+                            <label class="form-label  small">Department / Shift</label>
                             <input type="text" name="department" class="form-control form-control-glass" placeholder="e.g. CNC Operations">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Password</label>
+                            <label class="form-label  small">Password</label>
                             <input type="password" name="password" class="form-control form-control-glass" placeholder="Default: password123">
                         </div>
                     </div>
@@ -987,15 +987,15 @@
                 <form id="add-product-type-form">
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Product Code *</label>
+                            <label class="form-label  small">Product Code *</label>
                             <input type="text" name="code" class="form-control form-control-glass" placeholder="e.g. PT-TURBINE-01" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Product Name *</label>
+                            <label class="form-label  small">Product Name *</label>
                             <input type="text" name="name" class="form-control form-control-glass" placeholder="e.g. Titanium Compressor Blade" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Description</label>
+                            <label class="form-label  small">Description</label>
                             <textarea name="description" class="form-control form-control-glass" rows="3" placeholder="Component specifications and visual tolerance criteria..."></textarea>
                         </div>
                     </div>

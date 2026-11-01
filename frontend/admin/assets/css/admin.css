@@ -343,3 +343,138 @@
     font-size: 1.25rem;
     flex-shrink: 0;
 }
+
+
+/* ============================================================
+   HIGH-CONTRAST TYPOGRAPHY & VISIBILITY SYSTEM (WCAG AAA)
+   Fixes all invisible / dim fonts across cards, forms, tables & labels
+   ============================================================ */
+
+/* 1. Muted Text: boosted from dim grey to crisp, readable warm champagne-platinum */
+.text-muted,
+p.text-muted,
+span.text-muted,
+div.text-muted,
+small.text-muted,
+label.text-muted,
+.text-secondary,
+.small.text-muted,
+.text-white-50 {
+    color: #C8BFB5 !important;
+    opacity: 1 !important;
+}
+
+/* 2. Form Labels & Field Titles */
+.form-label,
+label.form-label,
+label {
+    color: #F5EBE0 !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
+    letter-spacing: 0.02em !important;
+    margin-bottom: 0.4rem !important;
+    display: inline-block !important;
+}
+
+label.text-muted,
+.form-label.text-muted {
+    color: #F5EBE0 !important;
+    font-weight: 600 !important;
+}
+
+/* 3. Input Placeholders */
+.form-control::placeholder,
+.form-control-glass::placeholder,
+input::placeholder,
+textarea::placeholder,
+::placeholder {
+    color: #A3998E !important;
+    opacity: 0.9 !important;
+}
+
+/* 4. Form Controls & Select Inputs */
+.form-control,
+.form-select,
+.form-control-glass,
+.form-select-glass {
+    color: #FFFFFF !important;
+    background-color: rgba(22, 17, 15, 0.92) !important;
+    border: 1px solid rgba(201, 154, 86, 0.3) !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-control-glass:focus,
+.form-select-glass:focus {
+    border-color: #E9B96E !important;
+    box-shadow: 0 0 0 3px rgba(201, 154, 86, 0.25) !important;
+    color: #FFFFFF !important;
+    background-color: rgba(28, 22, 19, 0.98) !important;
+}
+
+.form-select option,
+.form-select-glass option,
+select option {
+    background-color: #1A1411 !important;
+    color: #FFFFFF !important;
+}
+
+/* 5. Subtitles & Explanatory Descriptions */
+.section-subtitle,
+.panel-subtitle,
+.card-subtitle,
+.lux-page-subtitle,
+p.small,
+p {
+    color: #C8BFB5 !important;
+    line-height: 1.55 !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    color: #FFFFFF !important;
+}
+
+/* 6. Alert & Notice Banners */
+.alert,
+.alert-info,
+.alert-primary {
+    background: rgba(35, 27, 21, 0.92) !important;
+    border: 1px solid rgba(201, 154, 86, 0.38) !important;
+    color: #F5EBE0 !important;
+    border-radius: 12px !important;
+}
+
+.alert i,
+.alert .bi {
+    color: #E9B96E !important;
+}
+
+/* 7. Dropzone Text */
+.upload-dropzone h6 {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}
+
+.upload-dropzone p,
+.upload-dropzone small {
+    color: #C8BFB5 !important;
+}
+
+.upload-icon {
+    color: #E9B96E !important;
+}
+
+/* 8. Table Column Headers & Cells */
+.table-glass th,
+table th,
+.table th {
+    color: #B0A69C !important;
+    font-weight: 700 !important;
+}
+
+.table-glass td,
+table td,
+.table td {
+    color: #F0E7DD !important;
+}
