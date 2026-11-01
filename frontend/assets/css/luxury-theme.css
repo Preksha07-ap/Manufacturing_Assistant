@@ -97,18 +97,7 @@ body {
 
 /* Fixed Bottom Industrial Skyline & Golden Ribbon Waves */
 .lux-skyline-backdrop {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 300px;
-    background-image: url('../images/skyline-wave.svg');
-    background-repeat: no-repeat;
-    background-position: bottom center;
-    background-size: 100% auto;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.95;
+    display: none !important;
 }
 
 /* Scrollbars */
