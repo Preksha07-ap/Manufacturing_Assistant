@@ -6,7 +6,11 @@ from rag.document_processor import process_document
 from rag.chunking import create_chunks
 from rag.embeddings import generate_ollama_embedding
 from rag.embeddings import generate_embedding
-
+from rag.qdrant_store import recreate_collection, store_chunks, search_chunks
+from rag.llm_generator import generate_answer
+from rag.prompt_builder import build_rag_prompt
+from rag.citation_validator import validate_citations
+from rag.citation_formatter import format_citations
 
 # Step 1: Create a sample PDF
 output_path = Path("ai_engine/test_data/sample_manual.pdf")
@@ -118,11 +122,23 @@ display_sections(result["sections"])
 
 
 # Step 5: Create structured chunks
+# Verify that chunk IDs remain consistent across runs
 chunks = create_chunks(
     result["sections"],
     machine_id="test_machine_001",
     manual_id="test_manual_001"
 )
+chunks_again = create_chunks(
+    result["sections"],
+    machine_id="test_machine_001",
+    manual_id="test_manual_001"
+)
+
+first_ids = [chunk["chunk_id"] for chunk in chunks]
+second_ids = [chunk["chunk_id"] for chunk in chunks_again]
+
+print("\nTesting deterministic chunk IDs...")
+print("IDs remain consistent:", first_ids == second_ids)
 print("\nStructured chunks:")
 
 for chunk in chunks:
@@ -156,3 +172,106 @@ embedding = generate_embedding(
 
 print("Provider-based embedding generated!")
 print("Vector dimensions:", len(embedding))
+print("\nCreating Qdrant collection...")
+
+recreate_collection()
+print("\nGenerating embeddings for document chunks...")
+
+chunk_embeddings = []
+
+for chunk in chunks:
+    embedding = generate_embedding(chunk["content"])
+    chunk_embeddings.append(embedding)
+
+print("Generated embeddings:", len(chunk_embeddings))
+print("\nStoring document chunks in Qdrant...")
+
+store_chunks(chunks, chunk_embeddings)
+print("\nTesting Qdrant retrieval...")
+
+rag_question = "What is the recommended oil viscosity for this pump?"
+query_embedding = generate_embedding(rag_question)
+
+retrieved_chunks = search_chunks(
+    query_embedding,
+    machine_id="test_machine_001",
+    limit=3
+)
+
+print("\nRetrieved chunks:")
+for chunk in retrieved_chunks:
+    print("\nSection:", chunk["section_path"])
+    print("Page:", chunk["page_number"])
+    print("Score:", chunk["score"])
+    print("Content:", chunk["content"])
+print("\nTesting Ollama LLM...")
+
+test_prompt = """
+You are an assistant for industrial machine manuals.
+
+Explain why machine maintenance safety instructions are important.
+Keep your answer short.
+"""
+
+answer = generate_answer(test_prompt)
+
+print("\nGemma Answer:")
+print(answer)
+print("\nTesting RAG prompt generation...")
+
+rag_question = "What is the recommended oil viscosity for this pump?"
+
+rag_prompt = build_rag_prompt(
+    question=rag_question,
+    retrieved_chunks=retrieved_chunks
+)
+
+print("\nGenerated RAG Prompt:")
+print(rag_prompt)
+print("\nGenerating RAG-based answer...")
+
+
+# Generate raw answer from Gemma
+raw_answer = generate_answer(rag_prompt)
+
+print("\nRaw Gemma Answer:")
+print(raw_answer)
+
+# Normalize answers when the model indicates
+# that the manual does not contain the information.
+insufficient_phrases = [
+    "does not specify",
+    "does not contain",
+    "cannot answer",
+    "not provided in the context",
+    "not mentioned in the manual"
+]
+
+if any(
+    phrase in raw_answer.lower()
+    for phrase in insufficient_phrases
+):
+    raw_answer = "INSUFFICIENT_INFORMATION"
+
+formatted_answer = format_citations(
+    raw_answer,
+    retrieved_chunks
+)
+
+print("\nFormatted RAG Answer:")
+print(formatted_answer)
+
+
+# Validate the formatted answer
+print("\nTesting citation validation...")
+
+citation_result = validate_citations(
+    answer=formatted_answer,
+    retrieved_chunks=retrieved_chunks
+)
+
+print("\nCitation Validation Result:")
+print(citation_result)
+
+
+

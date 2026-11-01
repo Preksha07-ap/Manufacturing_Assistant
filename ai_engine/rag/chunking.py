@@ -1,30 +1,47 @@
 
 from rag.document_structure import DocumentSection
-import uuid
+import hashlib
 
 
+def generate_chunk_id(manual_id, section_number, section_path):
+    """
+    Generate a consistent ID for each manual section.
+    The same manual section will always get the same ID.
+    """
+
+    unique_value = (
+        f"{manual_id}|{section_number}|{section_path}"
+    )
+
+    return hashlib.md5(
+        unique_value.encode("utf-8")
+    ).hexdigest()
 
 
 def process_section(
-    section: DocumentSection,
-    chunks: list,
-    machine_id: str,
-    manual_id: str,
-    parent_path: str = ""
+    section,
+    chunks,
+    machine_id,
+    manual_id,
+    parent_path=""
 ):
     """
-    Process a section and all its child sections,
-    preserving the complete section hierarchy.
+    Convert a document section and its children into chunks.
     """
 
-    # Build the complete section path
     if parent_path:
         section_path = f"{parent_path} > {section.title}"
     else:
         section_path = section.title
 
+    chunk_id = generate_chunk_id(
+        manual_id,
+        section.section_number,
+        section_path
+    )
+
     chunk = {
-        "chunk_id": str(uuid.uuid4()),
+        "chunk_id": chunk_id,
         "machine_id": machine_id,
         "manual_id": manual_id,
         "section_number": section.section_number,
@@ -36,40 +53,32 @@ def process_section(
         "content": section.content
     }
 
-    # Add only sections that contain actual text
     if section.content.strip():
         chunks.append(chunk)
 
-    # Process child sections with the current path
     for child in section.children:
         process_section(
-        child,
-        chunks,
-        machine_id,
-        manual_id,
-        section_path
-    )
+            child,
+            chunks,
+            machine_id,
+            manual_id,
+            section_path
+        )
 
 
-
-
-def create_chunks(
-    sections: list[DocumentSection],
-    machine_id: str,
-    manual_id: str
-):
+def create_chunks(sections, machine_id, manual_id):
     """
-    Convert all document sections into structured chunks.
+    Create structure-aware chunks from document sections.
     """
 
     chunks = []
 
     for section in sections:
         process_section(
-        section,
-        chunks,
-        machine_id,
-        manual_id
-    )
+            section,
+            chunks,
+            machine_id,
+            manual_id
+        )
 
     return chunks
