@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Manufacturing Manual Intelligence Assistant</title>
+    <title>Manufacturing Assistant | Admin Console</title>
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/luxury-theme.css">
     <!-- Custom Admin Stylesheet -->
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
@@ -24,18 +25,21 @@
              ========================================================================== -->
         <aside class="admin-sidebar" id="sidebar">
             <div class="sidebar-header">
-                <a href="dashboard.html" class="sidebar-brand">
+                <a href="dashboard.html" class="sidebar-brand text-decoration-none d-flex align-items-center gap-2">
                     <div class="sidebar-brand-icon">
-                        <i class="bi bi-cpu-fill"></i>
+                        <i class="bi bi-gear-fill"></i>
                     </div>
-                    <span>MMA Admin</span>
+                    <div class="lh-1">
+                        <div class="sidebar-brand-title">Manufacturing Assistant</div>
+                        <div class="sidebar-brand-sub">ADMIN CONSOLE</div>
+                    </div>
                 </a>
             </div>
 
             <nav class="sidebar-nav">
                 <div class="nav-section-label">Main Console</div>
                 <a href="#overview" class="sidebar-link active" data-module="overview">
-                    <i class="bi bi-grid-1x2-fill"></i>
+                    <i class="bi bi-grid-fill"></i>
                     <span>Overview</span>
                 </a>
                 <a href="#machines" class="sidebar-link" data-module="machines">
@@ -61,6 +65,10 @@
                 <a href="#logs" class="sidebar-link" data-module="logs">
                     <i class="bi bi-clock-history"></i>
                     <span>Activity Logs</span>
+                </a>
+                <a href="#product-types" class="sidebar-link" data-module="product-types">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Product Types <span class="badge bg-primary-subtle text-info ms-1" style="font-size:0.65rem;">Phase 2</span></span>
                 </a>
 
                 <div class="nav-section-label mt-3">System</div>
@@ -88,15 +96,15 @@
                     <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle navigation">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <div class="topbar-breadcrumbs d-none d-md-block">
-                        <span>Console</span> / <span class="current" id="breadcrumb-module">Overview</span>
+                    <div class="topbar-breadcrumbs d-none d-md-flex align-items-center gap-2 text-nowrap">
+                        <span>Console</span> <span class="text-muted">/</span> <span class="current" id="breadcrumb-module">Overview</span>
                     </div>
                 </div>
 
-                <div class="topbar-right">
-                    <div class="system-status-indicator d-none d-sm-flex">
+                <div class="topbar-right d-flex align-items-center gap-3 text-nowrap flex-nowrap">
+                    <div class="system-status-indicator d-none d-sm-inline-flex">
                         <span class="status-dot"></span>
-                        <span>Django REST API Connected</span>
+                        <span>System Online</span>
                     </div>
 
                     <div class="user-profile-badge">
@@ -105,7 +113,12 @@
                             <div class="fw-semibold lh-1" id="topbar-user-email">admin@enterprise.com</div>
                             <span class="role-pill" id="topbar-user-role">ADMIN</span>
                         </div>
+                        <i class="bi bi-chevron-down ms-1 text-muted" style="font-size: 0.72rem;"></i>
                     </div>
+                    <a href="../index.html" class="btn-signout-unified ms-1" title="Sign Out">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span class="d-none d-md-inline">Sign Out</span>
+                    </a>
                 </div>
             </header>
 
@@ -117,173 +130,223 @@
                 <section id="module-overview" class="dashboard-module-view">
                     <div id="overview-notice-container"></div>
 
-                    <div class="section-header">
-                        <div>
-                            <h2 class="section-title">
-                                <i class="bi bi-speedometer2 text-info"></i> Operations Overview
-                            </h2>
-                            <p class="section-subtitle">Real-time status of manufacturing machinery, ingested technical manuals, and AI intelligence indexing.</p>
+                    <!-- Page Header with Left Gold Accent Bar -->
+                    <div class="lux-page-header">
+                        <div class="lux-title-group">
+                            <h2 class="lux-page-title">Operations Overview</h2>
+                            <p class="lux-page-subtitle">Real-time status of manufacturing machinery, manuals, and AI intelligence indexing.</p>
                         </div>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-secondary-glass" onclick="document.querySelector('[data-module=\'manuals\']').click()">
+                        <div class="d-flex align-items-center gap-3">
+                            <button class="btn-upload-manual" onclick="document.querySelector('[data-module=\'manuals\']').click()">
                                 <i class="bi bi-cloud-arrow-up"></i> Upload Manual
                             </button>
-                            <button class="btn btn-primary-glass" data-bs-toggle="modal" data-bs-target="#addMachineModal">
-                                <i class="bi bi-plus-circle"></i> Add Equipment
+                            <button class="btn-add-equipment" data-bs-toggle="modal" data-bs-target="#addMachineModal">
+                                <i class="bi bi-plus-circle-fill"></i> Add Equipment
                             </button>
                         </div>
                     </div>
 
-                    <!-- Statistics Cards Grid -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="metric-card">
-                                <div class="metric-header">
-                                    <span class="metric-title">Monitored Machines</span>
-                                    <div class="metric-icon-box metric-icon-blue">
-                                        <i class="bi bi-gear-wide-connected"></i>
+                    <!-- Exactly 4 KPI Cards Grid from Reference Image 1 -->
+                    <div class="kpi-row-exact">
+                        <!-- Card 1: Total Machines -->
+                        <div class="lux-kpi-card" id="kpi-card-machines">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-robot"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Total Machines</span>
+                                        <span class="kpi-metric-number" id="stat-total-machines">24</span>
                                     </div>
                                 </div>
-                                <div class="metric-value" id="stat-total-machines">24</div>
-                                <div class="metric-meta">
-                                    <span class="positive"><i class="bi bi-check2-circle"></i> 21 Operational</span> &bull; 3 Service
+                                <div class="kpi-trend-pill up">
+                                    <i class="bi bi-arrow-up-short fs-6"></i> 12% from last month
                                 </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
 
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="metric-card">
-                                <div class="metric-header">
-                                    <span class="metric-title">Technical Manuals</span>
-                                    <div class="metric-icon-box metric-icon-emerald">
-                                        <i class="bi bi-file-earmark-pdf"></i>
+                        <!-- Card 2: Uploaded Manuals -->
+                        <div class="lux-kpi-card" id="kpi-card-manuals">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Uploaded Manuals</span>
+                                        <span class="kpi-metric-number" id="stat-total-manuals">68</span>
                                     </div>
                                 </div>
-                                <div class="metric-value" id="stat-active-manuals">68</div>
-                                <div class="metric-meta">
-                                    <span class="positive"><i class="bi bi-arrow-up-right"></i> 100% Verified</span> against models
+                                <div class="kpi-trend-pill up">
+                                    <i class="bi bi-arrow-up-short fs-6"></i> 8% from last month
                                 </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
 
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="metric-card">
-                                <div class="metric-header">
-                                    <span class="metric-title">Indexed Pages</span>
-                                    <div class="metric-icon-box metric-icon-purple">
-                                        <i class="bi bi-journal-text"></i>
+                        <!-- Card 3: Indexed Manuals -->
+                        <div class="lux-kpi-card" id="kpi-card-indexed">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-shield-check"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Indexed Manuals</span>
+                                        <span class="kpi-metric-number" id="stat-indexed-manuals">65</span>
                                     </div>
                                 </div>
-                                <div class="metric-value" id="stat-indexed-pages">1,420</div>
-                                <div class="metric-meta">
-                                    <span>Structured into 2,840 semantic chunks</span>
+                                <div class="kpi-trend-pill up">
+                                    <i class="bi bi-arrow-up-short fs-6"></i> 10% from last month
                                 </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
 
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="metric-card">
-                                <div class="metric-header">
-                                    <span class="metric-title">Pending Ingestion</span>
-                                    <div class="metric-icon-box metric-icon-amber">
-                                        <i class="bi bi-hourglass-split"></i>
+                        <!-- Card 4: Failed Manuals -->
+                        <div class="lux-kpi-card" id="kpi-card-failed">
+                            <div>
+                                <div class="kpi-card-header">
+                                    <div class="kpi-icon-badge">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+                                    <div class="kpi-text-block">
+                                        <span class="kpi-metric-title">Failed Manuals</span>
+                                        <span class="kpi-metric-number" id="stat-failed-manuals">0</span>
                                     </div>
                                 </div>
-                                <div class="metric-value" id="stat-pending-embeddings">3</div>
-                                <div class="metric-meta">
-                                    <span>In queue for vector embedding</span>
+                                <div class="kpi-trend-pill neutral">
+                                    <i class="bi bi-arrow-down-short fs-6"></i> No change
                                 </div>
                             </div>
+                            <div class="kpi-wave-graphic"></div>
                         </div>
                     </div>
 
-                    <!-- Overview Modules Preview (Machines & Manuals) -->
-                    <div class="row g-4 mb-4">
-                        <div class="col-lg-7">
-                            <div class="glass-panel h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h5 class="fw-bold mb-0 text-white">
-                                        <i class="bi bi-cpu text-info me-2"></i>Active Plant Machinery
-                                    </h5>
-                                    <a href="#machines" onclick="document.querySelector('[data-module=\'machines\']').click()" class="text-info text-decoration-none small">
-                                        View All Machines <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table-glass">
-                                        <thead>
-                                            <tr>
-                                                <th>Equipment ID</th>
-                                                <th>Model</th>
-                                                <th>Department</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td><span class="text-white fw-medium">MCH-001</span></td>
-                                                <td>Haas UMC-750 5-Axis</td>
-                                                <td>Precision Machining</td>
-                                                <td><span class="status-pill status-operational">Operational</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><span class="text-white fw-medium">MCH-002</span></td>
-                                                <td>Schuler ABL-500 Press</td>
-                                                <td>Metal Stamping</td>
-                                                <td><span class="status-pill status-maintenance">Maintenance</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td><span class="text-white fw-medium">MCH-003</span></td>
-                                                <td>Fanuc ARC Mate 120iD</td>
-                                                <td>Welding &amp; Assembly</td>
-                                                <td><span class="status-pill status-operational">Operational</span></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                    <!-- Lower Section: Active Machinery & Recent Activities Grid -->
+                    <div class="lux-modules-grid">
+                        <!-- Left Panel: Active Plant Machinery -->
+                        <div class="lux-panel">
+                            <div class="lux-panel-header">
+                                <h5 class="lux-panel-title">
+                                    <i class="bi bi-buildings"></i> Active Plant Machinery
+                                </h5>
+                                <a href="#machines" onclick="document.querySelector('[data-module=\'machines\']').click()" class="lux-panel-link">
+                                    View All Machines <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                            <div class="lux-table-wrapper">
+                                <table class="lux-table">
+                                    <thead>
+                                        <tr>
+                                            <th>EQUIPMENT ID</th>
+                                            <th>MODEL</th>
+                                            <th>DEPARTMENT</th>
+                                            <th>STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="equipment-id-cell">
+                                                    <img src="../../assets/images/cnc_5axis_milling_machine.jpg" alt="Machine" class="machine-thumbnail">
+                                                    <span class="equipment-code">MCH-001</span>
+                                                </div>
+                                            </td>
+                                            <td>Haas UMC-750 5-Axis</td>
+                                            <td>Precision Machining</td>
+                                            <td>
+                                                <span class="status-pill-dark operational">
+                                                    <span class="status-dot"></span> Operational
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="equipment-id-cell">
+                                                    <img src="../../assets/images/cnc_5axis_milling_machine.jpg" alt="Machine" class="machine-thumbnail">
+                                                    <span class="equipment-code">MCH-002</span>
+                                                </div>
+                                            </td>
+                                            <td>Schuler ABL-500 Press</td>
+                                            <td>Metal Stamping</td>
+                                            <td>
+                                                <span class="status-pill-dark maintenance">
+                                                    <span class="status-dot"></span> Maintenance
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="equipment-id-cell">
+                                                    <img src="../../assets/images/cnc_5axis_milling_machine.jpg" alt="Machine" class="machine-thumbnail">
+                                                    <span class="equipment-code">MCH-003</span>
+                                                </div>
+                                            </td>
+                                            <td>Fanuc ARC Mate 120iD</td>
+                                            <td>Welding &amp; Assembly</td>
+                                            <td>
+                                                <span class="status-pill-dark operational">
+                                                    <span class="status-dot"></span> Operational
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
 
-                        <div class="col-lg-5">
-                            <div class="glass-panel h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h5 class="fw-bold mb-0 text-white">
-                                        <i class="bi bi-lightning-charge text-warning me-2"></i>AI Ingestion Pipeline
-                                    </h5>
-                                    <a href="#ai-kb" onclick="document.querySelector('[data-module=\'ai-kb\']').click()" class="text-info text-decoration-none small">
-                                        Inspect KB <i class="bi bi-chevron-right"></i>
-                                    </a>
+                        <!-- Right Panel: Recent Activities -->
+                        <div class="lux-panel">
+                            <div class="lux-panel-header">
+                                <h5 class="lux-panel-title">
+                                    <i class="bi bi-clock"></i> Recent Activities
+                                </h5>
+                                <a href="#logs" onclick="document.querySelector('[data-module=\'logs\']').click()" class="lux-panel-link">
+                                    View All <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                            <div id="overview-recent-activities" class="timeline-stream">
+                                <!-- Event 1 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle green">
+                                        <i class="bi bi-file-earmark-check"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">Haas UMC-750 Manual indexed (612 chunks)</span>
+                                        <span class="timeline-event-time">10 mins ago</span>
+                                    </div>
                                 </div>
-                                <div class="d-flex flex-column gap-3">
-                                    <div class="pipeline-step-card active">
-                                        <div class="pipeline-icon-circle text-info">
-                                            <i class="bi bi-file-earmark-check"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <div class="fw-semibold text-white">Structure-Aware Extraction</div>
-                                            <small class="text-muted">Table, diagram &amp; section parsing</small>
-                                        </div>
-                                        <span class="badge bg-success-subtle text-success">Healthy</span>
+                                <!-- Event 2 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle blue">
+                                        <i class="bi bi-shield-check"></i>
                                     </div>
-                                    <div class="pipeline-step-card active">
-                                        <div class="pipeline-icon-circle text-primary">
-                                            <i class="bi bi-diagram-3"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <div class="fw-semibold text-white">Hierarchical Chunking</div>
-                                            <small class="text-muted">Preserves technical manual hierarchy</small>
-                                        </div>
-                                        <span class="badge bg-success-subtle text-success">Healthy</span>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">Supervisor Elena sign-off approved (Line 4)</span>
+                                        <span class="timeline-event-time">42 mins ago</span>
                                     </div>
-                                    <div class="pipeline-step-card">
-                                        <div class="pipeline-icon-circle text-warning">
-                                            <i class="bi bi-database-check"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <div class="fw-semibold text-white">Qdrant Vector Sync</div>
-                                            <small class="text-muted">Managed strictly through Django API</small>
-                                        </div>
-                                        <span class="badge bg-warning-subtle text-warning">Synced</span>
+                                </div>
+                                <!-- Event 3 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle gold">
+                                        <i class="bi bi-gear"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">Fanuc ARC Mate telemetry synced to Qdrant</span>
+                                        <span class="timeline-event-time">2 hours ago</span>
+                                    </div>
+                                </div>
+                                <!-- Event 4 -->
+                                <div class="timeline-event-row">
+                                    <div class="timeline-node-circle grey">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+                                    <div class="timeline-event-body">
+                                        <span class="timeline-event-text">New Field Engineer credential registered</span>
+                                        <span class="timeline-event-time">4 hours ago</span>
                                     </div>
                                 </div>
                             </div>
@@ -373,26 +436,52 @@
 
                     <!-- Upload Panel -->
                     <div class="glass-panel mb-4">
-                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-cloud-arrow-up text-info me-2"></i>Upload Technical Manual (PDF)</h5>
-                        
-                        <div class="row g-3 align-items-center mb-3">
+                        <h5 class="fw-bold text-white mb-3">
+                            <i class="bi bi-cloud-arrow-up text-info me-2"></i>Dynamic PDF Manual Ingestion
+                        </h5>
+                        <p class="text-muted small mb-3">
+                            Upload arbitrary machine manuals provided during hackathon operations. The dynamic structure-aware engine extracts text via PyMuPDF, chunks with page tracking, and indexes vectors in Qdrant.
+                        </p>
+
+                        <!-- Progress Bar & Stage Indicator -->
+                        <div id="upload-progress-container" class="d-none"></div>
+
+                        <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label text-muted small mb-1">Target Machine / Equipment</label>
-                                <select id="upload-machine-select" class="form-select form-select-glass">
-                                    <option value="MCH-001">Haas UMC-750 5-Axis Milling Center</option>
-                                    <option value="MCH-002">Schuler ABL-500 Hydraulic Stamping Press</option>
-                                    <option value="MCH-003">Fanuc ARC Mate 120iD Robotic Cell</option>
-                                    <option value="MCH-004">Trumpf TruLaser 3030 Fiber Laser</option>
-                                </select>
+                                <label class="form-label  small mb-1">Manual Document Title *</label>
+                                <input type="text" id="upload-manual-name" class="form-control form-control-glass" placeholder="e.g. Haas UMC-750 Operating Manual">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label text-muted small mb-1">Document Category</label>
-                                <select class="form-select form-select-glass">
+                                <label class="form-label  small mb-1">Target Machine / Equipment *</label>
+                                <select id="upload-machine-select" class="form-select form-select-glass">
+                                    <!-- Populated dynamically from backend -->
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label  small mb-1">Machine Model</label>
+                                <input type="text" id="upload-manual-model" class="form-control form-control-glass" placeholder="Auto-populated or enter model">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label  small mb-1">Manufacturer</label>
+                                <input type="text" id="upload-manual-mfg" class="form-control form-control-glass" placeholder="Auto-populated or enter manufacturer">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label  small mb-1">Manual Revision / Version *</label>
+                                <input type="text" id="upload-manual-rev" class="form-control form-control-glass" value="1.0" placeholder="e.g. 1.0, 2.1">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label  small mb-1">Document Category</label>
+                                <select id="upload-manual-category" class="form-select form-select-glass">
                                     <option>Operator &amp; Maintenance Manual</option>
                                     <option>Electrical Schematic &amp; Wiring</option>
                                     <option>Troubleshooting &amp; Error Codes</option>
                                     <option>Safety Protocol &amp; Compliance</option>
+                                    <option>Spare Parts Catalog</option>
                                 </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label  small mb-1">Manual Description / Scope</label>
+                                <input type="text" id="upload-manual-desc" class="form-control form-control-glass" placeholder="Optional brief description of manual contents">
                             </div>
                         </div>
 
@@ -400,7 +489,7 @@
                             <input type="file" id="manual-file-input" accept=".pdf" class="d-none">
                             <i class="bi bi-file-earmark-arrow-up upload-icon"></i>
                             <h6 class="text-white fw-bold mb-1">Drag and drop technical manual PDF here, or click to browse</h6>
-                            <p class="text-muted small mb-0">Supported format: PDF only &bull; Max file size: 50 MB</p>
+                            <p class="text-muted small mb-0">Supported format: PDF only &bull; Max size: 50 MB &bull; Dynamic page count</p>
                             <div id="selected-file-name"></div>
                         </div>
 
@@ -448,9 +537,7 @@
                             </h2>
                             <p class="section-subtitle">Manage role-based permissions across Admin, Engineer, and Supervisor tiers.</p>
                         </div>
-                        <button class="btn btn-primary-glass" onclick="alert('User provisioning API endpoint pending Preksha\'s Django integration: POST /api/users/')">
-                            <i class="bi bi-person-plus-fill"></i> Add User
-                        </button>
+                        <button class="btn btn-primary-glass" data-bs-toggle="modal" data-bs-target="#addUserModal"><i class="bi bi-person-plus-fill"></i> Add User</button>
                     </div>
 
                     <div class="glass-panel">
@@ -466,38 +553,7 @@
                                         <th class="text-end">Role Management</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><span class="text-white fw-medium">Lisha K G</span></td>
-                                        <td>admin@manufacturing.com</td>
-                                        <td><span class="role-pill">ADMIN</span></td>
-                                        <td>Operations Administration</td>
-                                        <td><span class="status-pill status-active">Active</span></td>
-                                        <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-light" disabled>Current Account</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="text-white fw-medium">Chotu Engineer</span></td>
-                                        <td>engineer@manufacturing.com</td>
-                                        <td><span class="badge bg-info-subtle text-info border border-info-subtle">ENGINEER</span></td>
-                                        <td>Floor Maintenance &amp; Troubleshooting</td>
-                                        <td><span class="status-pill status-active">Active</span></td>
-                                        <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-info" onclick="alert('PATCH /api/users/2/role/ pending Django backend confirmation.')">Change Role</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="text-white fw-medium">Plant Supervisor</span></td>
-                                        <td>supervisor@manufacturing.com</td>
-                                        <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">SUPERVISOR</span></td>
-                                        <td>Line Supervision &amp; Auditing</td>
-                                        <td><span class="status-pill status-active">Active</span></td>
-                                        <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-info" onclick="alert('PATCH /api/users/3/role/ pending Django backend confirmation.')">Change Role</button>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="users-table-body"><tr><td colspan="6" class="text-center text-muted py-3">Loading users...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -514,38 +570,45 @@
                             <h2 class="section-title">
                                 <i class="bi bi-clock-history text-info"></i> System Activity &amp; Audit Logs
                             </h2>
-                            <p class="section-subtitle">Immutable audit trail of authentication events, manual uploads, and machinery edits.</p>
+                            <p class="section-subtitle">Real-time audit trail of machine registrations, dynamic manual ingestions, and administrative actions.</p>
                         </div>
                     </div>
 
                     <div class="glass-panel">
-                        <div class="timeline-list">
-                            <div class="timeline-item">
-                                <div class="timeline-dot"></div>
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <div class="fw-semibold text-white">Admin Session Authenticated</div>
-                                    <span class="timeline-time">Today, 10:45 AM</span>
-                                </div>
-                                <p class="text-muted small mb-0">Role-based login confirmed for <code>admin@manufacturing.com</code>. Security validation verified.</p>
+                        <!-- Filters -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5">
+                                <input type="text" id="log-filter-search" class="form-control form-control-glass" placeholder="Search activity description...">
                             </div>
+                            <div class="col-md-4">
+                                <input type="text" id="log-filter-user" class="form-control form-control-glass" placeholder="Filter by username...">
+                            </div>
+                            <div class="col-md-3">
+                                <select id="log-filter-status" class="form-select form-select-glass">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Success">Success</option>
+                                    <option value="Failed">Failed</option>
+                                    <option value="Uploaded">Uploaded</option>
+                                </select>
+                            </div>
+                        </div>
 
-                            <div class="timeline-item">
-                                <div class="timeline-dot"></div>
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <div class="fw-semibold text-white">Manual Ingestion Initiated</div>
-                                    <span class="timeline-time">Today, 08:45 AM</span>
-                                </div>
-                                <p class="text-muted small mb-0">Uploaded <code>fanuc_arc_mate_controller.pdf</code> linked to Robotic Arc Welding Cell (MCH-003). Dispatched to chunking queue.</p>
-                            </div>
-
-                            <div class="timeline-item">
-                                <div class="timeline-dot"></div>
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <div class="fw-semibold text-white">Equipment Registered</div>
-                                    <span class="timeline-time">Yesterday, 16:30 PM</span>
-                                </div>
-                                <p class="text-muted small mb-0">Registered Haas UMC-750 5-Axis Milling Center (MCH-001) in Precision Machining division.</p>
-                            </div>
+                        <div class="table-responsive">
+                            <table class="table-glass">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>User &amp; Role</th>
+                                        <th>Activity Event</th>
+                                        <th>Target Equipment</th>
+                                        <th>Status</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activity-logs-table-body">
+                                    <tr><td colspan="6" class="text-center text-muted py-3">Loading audit logs...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
@@ -559,52 +622,128 @@
                     <div class="section-header">
                         <div>
                             <h2 class="section-title">
-                                <i class="bi bi-database-fill-gear text-info"></i> AI Knowledge Base &amp; RAG Architecture
+                                <i class="bi bi-database-fill-gear text-info"></i> AI Knowledge Base &amp; Vector Pipeline
                             </h2>
-                            <p class="section-subtitle">Real-time status of document ingestion, semantic chunking, and Qdrant vector storage via Django backend.</p>
+                            <p class="section-subtitle">Real-time statistics of vector embeddings in Qdrant, failed records management, and machine-isolated retrieval verification.</p>
                         </div>
                     </div>
 
-                    <div class="row g-4 mb-4">
-                        <div class="col-md-6 col-xl-3">
-                            <div class="glass-panel text-center p-4">
-                                <i class="bi bi-file-earmark-break text-info fs-1 mb-2"></i>
-                                <h6 class="text-white fw-bold">1. Structure Extraction</h6>
-                                <p class="text-muted small mb-2">PDF text, tables, figures, hierarchy</p>
-                                <span class="badge bg-success">Status: Healthy</span>
+                    <!-- Knowledge Base Real KPI Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card-unified">
+                                <div class="kpi-label">Total Indexed Manuals</div>
+                                <div class="kpi-value text-info" id="kb-total-indexed">0</div>
+                                <div class="small text-muted mt-1">Grounding database</div>
                             </div>
                         </div>
-                        <div class="col-md-6 col-xl-3">
-                            <div class="glass-panel text-center p-4">
-                                <i class="bi bi-diagram-3-fill text-primary fs-1 mb-2"></i>
-                                <h6 class="text-white fw-bold">2. Semantic Chunking</h6>
-                                <p class="text-muted small mb-2">Preserves header hierarchy &amp; context</p>
-                                <span class="badge bg-success">Status: Healthy</span>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card-unified">
+                                <div class="kpi-label">Indexed Semantic Chunks</div>
+                                <div class="kpi-value text-white" id="kb-total-chunks">0</div>
+                                <div class="small text-muted mt-1">1536-dim vectors</div>
                             </div>
                         </div>
-                        <div class="col-md-6 col-xl-3">
-                            <div class="glass-panel text-center p-4">
-                                <i class="bi bi-cpu-fill text-warning fs-1 mb-2"></i>
-                                <h6 class="text-white fw-bold">3. Embedding Generation</h6>
-                                <p class="text-muted small mb-2">Managed strictly through Django backend</p>
-                                <span class="badge bg-success">Status: Active</span>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card-unified">
+                                <div class="kpi-label">Embedding Model</div>
+                                <div class="kpi-value fs-5 text-white mt-1" id="kb-embedding-model">text-embedding-3-small</div>
+                                <div class="small text-muted mt-1">OpenAI API / Local RAG</div>
                             </div>
                         </div>
-                        <div class="col-md-6 col-xl-3">
-                            <div class="glass-panel text-center p-4">
-                                <i class="bi bi-database-check text-cyan fs-1 mb-2"></i>
-                                <h6 class="text-white fw-bold">4. Vector DB (Qdrant)</h6>
-                                <p class="text-muted small mb-2">Payload metadata includes machine &amp; page</p>
-                                <span class="badge bg-success">Status: Connected</span>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card-unified">
+                                <div class="kpi-label">Vector DB Status</div>
+                                <div class="mt-1"><span class="badge bg-success-subtle text-success fs-6" id="kb-vectordb-status">Connected</span></div>
+                                <div class="small text-muted mt-1">Qdrant vector engine</div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Machine-Specific Retrieval Verification Tool -->
+                    <div class="glass-panel mb-4">
+                        <h5 class="fw-bold text-white mb-2"><i class="bi bi-search text-info me-2"></i>Machine-Specific Retrieval Tester</h5>
+                        <p class="text-muted small mb-3">Test retrieval isolation to confirm that searching manuals for one machine strictly never returns passages from other machines.</p>
+                        
+                        <div class="row g-3 align-items-end mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label  small">Select Target Machine</label>
+                                <select id="kb-search-machine-select" class="form-select form-select-glass">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label  small">Technical Question or Search Term</label>
+                                <input type="text" id="kb-search-query-input" class="form-control form-control-glass" placeholder="e.g. Spindle bearing replacement torque...">
+                            </div>
+                            <div class="col-md-2">
+                                <button id="btn-kb-test-search" class="btn btn-primary-glass w-100">
+                                    <i class="bi bi-search me-1"></i>Search Qdrant
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="kb-search-results-container" class="mt-3"></div>
+                    </div>
+
+                    <!-- Failed Indexing Records Table -->
+                    <div class="glass-panel mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-white mb-0">
+                                <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Failed Indexing Records &amp; Error Handling
+                            </h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table-glass">
+                                <thead>
+                                    <tr>
+                                        <th>Manual Document</th>
+                                        <th>Revision</th>
+                                        <th>Failure Reason / Diagnosis</th>
+                                        <th>Date</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kb-failed-records-body">
+                                    <tr><td colspan="5" class="text-center text-muted py-3">No failed indexing records.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================================================================
+                     MODULE 8: Product Type Management (Phase 2 Preparation)
+                     ================================================================== -->
+                <section id="module-product-types" class="dashboard-module-view d-none">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                <i class="bi bi-box-seam-fill text-info"></i> Product Type Management
+                            </h2>
+                            <p class="section-subtitle">Catalog of manufactured industrial product types registered for the Phase 2 visual inspection challenge.</p>
+                        </div>
+                        <button class="btn btn-primary-glass" data-bs-toggle="modal" data-bs-target="#addProductTypeModal">
+                            <i class="bi bi-plus-circle"></i> Register Product Type
+                        </button>
                     </div>
 
                     <div class="glass-panel">
-                        <h5 class="fw-bold text-white mb-3">AI Pipeline Governance</h5>
-                        <div class="alert alert-info py-2 px-3 mb-0" style="background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.3); color: #7dd3fc;">
-                            <i class="bi bi-shield-check me-2"></i>
-                            <strong>Architecture Compliance:</strong> The frontend never communicates directly with Qdrant or OpenAI. All vector querying and embedding requests are securely routed through Preksha's Django REST API endpoints.
+                        <div class="table-responsive">
+                            <table class="table-glass">
+                                <thead>
+                                    <tr>
+                                        <th>Product Code</th>
+                                        <th>Product Name</th>
+                                        <th>Specification / Description</th>
+                                        <th>Inspection Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="product-types-table-body">
+                                    <tr><td colspan="5" class="text-center text-muted py-3">Loading product types...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
@@ -627,15 +766,15 @@
                             <div class="glass-panel">
                                 <h5 class="fw-bold text-white mb-3"><i class="bi bi-person-circle text-info me-2"></i>Administrator Profile</h5>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Full Name</label>
+                                    <label class="form-label  small">Full Name</label>
                                     <input type="text" class="form-control form-control-glass" value="Lisha K G" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Administrator Email</label>
+                                    <label class="form-label  small">Administrator Email</label>
                                     <input type="email" class="form-control form-control-glass" value="admin@manufacturing.com" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Assigned Privilege Tier</label>
+                                    <label class="form-label  small">Assigned Privilege Tier</label>
                                     <input type="text" class="form-control form-control-glass" value="FULL ADMIN ACCESS" readonly>
                                 </div>
                             </div>
@@ -645,19 +784,20 @@
                             <div class="glass-panel">
                                 <h5 class="fw-bold text-white mb-3"><i class="bi bi-hdd-network text-info me-2"></i>Backend REST API Configuration</h5>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Django REST API Base URL</label>
+                                    <label class="form-label  small">Django REST API Base URL</label>
                                     <input type="text" class="form-control form-control-glass" value="http://localhost:8000/api" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Token Storage Mechanism</label>
+                                    <label class="form-label  small">Token Storage Mechanism</label>
                                     <input type="text" class="form-control form-control-glass" value="sessionStorage (mma_auth_session)" readonly>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label text-muted small">Integration Status</label>
-                                    <div class="d-flex align-items-center gap-2 text-info">
-                                        <i class="bi bi-info-circle-fill"></i>
-                                        <span>Ready for Preksha's Django REST API Contract</span>
-                                    </div>
+                                    <label class="form-label  small">Database Status (MySQL/SQLite)</label>
+                                    <div class="fw-bold" id="settings-db-status">Checking...</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label  small">Vector Database Status (Qdrant)</label>
+                                    <div class="fw-bold" id="settings-qdrant-status">Checking...</div>
                                 </div>
                             </div>
                         </div>
@@ -682,23 +822,23 @@
                 <form id="add-machine-form">
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Equipment Name *</label>
+                            <label class="form-label  small">Equipment Name *</label>
                             <input type="text" name="machineName" class="form-control form-control-glass" placeholder="e.g. CNC Milling Center 5-Axis" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Model Specification *</label>
+                            <label class="form-label  small">Model Specification *</label>
                             <input type="text" name="machineModel" class="form-control form-control-glass" placeholder="e.g. Haas UMC-750" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Serial Number *</label>
+                            <label class="form-label  small">Serial Number *</label>
                             <input type="text" name="serialNumber" class="form-control form-control-glass" placeholder="e.g. SN-HAAS-2024-88" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Plant Department *</label>
+                            <label class="form-label  small">Plant Department *</label>
                             <input type="text" name="department" class="form-control form-control-glass" placeholder="e.g. Precision Machining Division" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Initial Operational Status</label>
+                            <label class="form-label  small">Initial Operational Status</label>
                             <select name="status" class="form-select form-select-glass">
                                 <option value="operational">Operational</option>
                                 <option value="maintenance">Under Maintenance</option>
@@ -723,6 +863,149 @@
     <script src="../assets/js/admin.js"></script>
     <script src="../assets/js/machines.js"></script>
     <script src="../assets/js/manuals.js"></script>
+
+    <!-- View Machine Modal -->
+    <div class="modal fade modal-glass" id="viewMachineModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-info-circle text-info me-2"></i>Machine Specifications</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="viewMachineModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Machine Modal -->
+    <div class="modal fade modal-glass" id="editMachineModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-info me-2"></i>Edit Equipment Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="edit-machine-form">
+                    <div class="modal-body">
+                        <input type="hidden" name="edit_id">
+                        <div class="mb-3">
+                            <label class="form-label  small">Equipment Name *</label>
+                            <input type="text" name="edit_name" class="form-control form-control-glass" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Model Specification *</label>
+                            <input type="text" name="edit_model" class="form-control form-control-glass" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Manufacturer</label>
+                            <input type="text" name="edit_manufacturer" class="form-control form-control-glass">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Department / Location</label>
+                            <input type="text" name="edit_department" class="form-control form-control-glass">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Serial Number</label>
+                            <input type="text" name="edit_serial" class="form-control form-control-glass">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Operational Status</label>
+                            <select name="edit_status" class="form-select form-select-glass">
+                                <option value="operational">Operational</option>
+                                <option value="maintenance">Under Maintenance</option>
+                                <option value="offline">Offline</option>
+                                <option value="deactivated">Deactivated</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-glass">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade modal-glass" id="addUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-info me-2"></i>Provision New User</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="create-user-form">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label  small">Username *</label>
+                            <input type="text" name="username" class="form-control form-control-glass" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Email Address *</label>
+                            <input type="email" name="email" class="form-control form-control-glass" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Role *</label>
+                            <select name="role" class="form-select form-select-glass" required>
+                                <option value="engineer">Engineer</option>
+                                <option value="supervisor">Supervisor</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Department / Shift</label>
+                            <input type="text" name="department" class="form-control form-control-glass" placeholder="e.g. CNC Operations">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Password</label>
+                            <input type="password" name="password" class="form-control form-control-glass" placeholder="Default: password123">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-glass">Create Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Type Modal (Phase 2 Preparation) -->
+    <div class="modal fade modal-glass" id="addProductTypeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-box-seam text-info me-2"></i>Register Product Type</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="add-product-type-form">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label  small">Product Code *</label>
+                            <input type="text" name="code" class="form-control form-control-glass" placeholder="e.g. PT-TURBINE-01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Product Name *</label>
+                            <input type="text" name="name" class="form-control form-control-glass" placeholder="e.g. Titanium Compressor Blade" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label  small">Description</label>
+                            <textarea name="description" class="form-control form-control-glass" rows="3" placeholder="Component specifications and visual tolerance criteria..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-glass">Register Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
 

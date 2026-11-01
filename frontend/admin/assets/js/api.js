@@ -244,13 +244,13 @@ const API = {
         const notice = document.createElement('div');
         notice.className = 'alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2';
         notice.style.fontSize = '0.82rem';
-        notice.style.background = 'rgba(14, 165, 233, 0.12)';
-        notice.style.borderColor = 'rgba(14, 165, 233, 0.3)';
-        notice.style.color = '#7dd3fc';
+        notice.style.background = 'rgba(201, 154, 86, 0.14)';
+        notice.style.borderColor = 'rgba(201, 154, 86, 0.35)';
+        notice.style.color = '#F5EBE0';
         notice.innerHTML = `
-            <i class="bi bi-info-circle-fill"></i>
+            <i class="bi bi-info-circle-fill" style="color: #E9B96E; font-size: 1rem;"></i>
             <div>
-                <strong>${moduleName} Backend Contract Pending:</strong> Connected to Django endpoint. Awaiting Preksha's REST API deployment.
+                <strong style="color: #E9B96E;">${moduleName} Backend Contract Pending:</strong> Connected to Django endpoint. Awaiting Preksha's REST API deployment.
             </div>
         `;
         container.prepend(notice);
