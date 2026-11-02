@@ -93,14 +93,17 @@ def ai_query_view(request):
 
     clean_machine_id = normalize_machine_id(raw_machine_id)
 
+    print(f"[AI Query] machine={clean_machine_id!r} | question={question[:80]!r}")
+
     # 1. Retrieve evidence chunks from Qdrant with machine isolation
     try:
         retrieved_chunks = search_chunks(
             query=question,
             machine_id=clean_machine_id,
-            limit=10,
+            limit=8,
             manual_id=manual_id
         )
+        print(f"[AI Query] Qdrant returned {len(retrieved_chunks)} chunks for machine={clean_machine_id!r}")
     except Exception as e:
         print("[AI Query] Qdrant search error:", repr(e))
         retrieved_chunks = []
@@ -154,12 +157,16 @@ def ai_query_view(request):
         return Response(safe_response, status=status.HTTP_200_OK)
 
     # 3. Generate answer grounded strictly in retrieved evidence
+    # Pass pre_retrieved_chunks to avoid a second embedding+Qdrant round-trip
+    print(f"[AI Query] Calling LLM answer_question with {len(retrieved_chunks)} pre-retrieved chunks...")
     try:
         raw_answer = answer_question(
             question=question,
             machine_id=clean_machine_id,
-            manual_ids=manual_id
+            manual_ids=manual_id,
+            pre_retrieved_chunks=retrieved_chunks
         )
+        print(f"[AI Query] LLM answer length: {len(raw_answer)} | is_insufficient: {raw_answer == 'INSUFFICIENT_INFORMATION'}")
     except Exception as e:
         print("[AI Query] answer_question exception:", repr(e))
         raw_answer = "INSUFFICIENT_INFORMATION"
