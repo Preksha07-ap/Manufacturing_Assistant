@@ -282,9 +282,11 @@
                     <i class="bi bi-gear-fill text-primary"></i> Select Machine
                     <span class="text-danger">*</span>
                   </label>
-                  <!-- DJANGO REST API INTEGRATION POINT: Options will be populated dynamically from GET /api/machines/ -->
+                  <!-- DJANGO REST API INTEGRATION POINT: Options populated from GET /api/machines/ -->
                   <select id="machineSelect" class="form-select form-select-lg" required>
-                    <option value="CNC-500" selected>CNC Milling Machine 5-Axis (Model: CNC-500-HD)</option>
+                    <option value="M-HP200" selected>HP-200 Industrial Hydraulic Press (Model: HP-200)</option>
+                    <option value="M-AC90">AC-90 Industrial Air Compressor System (Model: AC-90)</option>
+                    <option value="CNC-500">CNC Milling Machine 5-Axis (Model: CNC-500-HD)</option>
                     <option value="HMP-250">Hydraulic Injection Molding Press (Model: HMP-250-V)</option>
                     <option value="IRB-6700">Industrial Robotic Arm 6-Axis (Model: IRB-6700-200)</option>
                     <option value="ACS-100">Automated Conveyor Sorting System (Model: ACS-100-PRO)</option>
@@ -310,19 +312,22 @@
 
                 <!-- Quick Query Suggestions Chips -->
                 <div class="mb-3">
-                  <span class="text-white-50 small fw-semibold me-2"><i class="bi bi-lightbulb text-warning me-1"></i>Sample Prompts:</span>
+                  <span class="text-white-50 small fw-semibold me-2"><i class="bi bi-lightbulb text-warning me-1"></i>Official &amp; Sample Prompts:</span>
                   <div class="d-inline-flex flex-wrap gap-1 mt-1" id="promptChips">
+                    <button type="button" class="btn btn-sm btn-outline-info prompt-chip" data-query="What does E17 mean?">
+                      <i class="bi bi-patch-question me-1"></i>What does E17 mean?
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-info prompt-chip" data-query="How often should the AC-90 AF-10 filter indicator be checked, and when is the planned filter replacement due?">
+                      <i class="bi bi-funnel me-1"></i>AC-90 AF-10 Filter Schedule
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-info prompt-chip" data-query="What is the normal operating pressure range?">
+                      Normal Operating Pressure
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-info prompt-chip" data-query="What should be recorded before escalation?">
+                      Escalation Requirements
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary prompt-chip" data-query="How do I troubleshoot Spindle Overheat Error E-304?">
                       Spindle Overheat (E-304)
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary prompt-chip" data-query="What is the hydraulic filter replacement procedure and torque spec?">
-                      Filter Replacement & Torque
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary prompt-chip" data-query="Show Emergency Shutdown and Lockout/Tagout (LOTO) protocol.">
-                      LOTO & Emergency Shutdown
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary prompt-chip" data-query="What is the axis homing sensor calibration procedure?">
-                      Axis Sensor Calibration
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-warning prompt-chip" data-query="Conveyor sorting drive motor torque sensor calibration and telemetry baud rate setting.">
                       <i class="bi bi-exclamation-triangle me-1"></i>Unindexed Gap (Drive Motor)
@@ -330,17 +335,28 @@
                   </div>
                 </div>
 
-                <!-- Action Buttons: "Ask AI" -->
-                <div class="d-flex align-items-center justify-content-between pt-2">
-                  <button type="button" class="btn btn-outline-secondary text-white-50" id="resetQuestionBtn">
-                    <i class="bi bi-eraser me-1"></i> Clear
-                  </button>
+                <!-- Action Buttons: "Ask AI" + Voice Assistant -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary text-white-50" id="resetQuestionBtn">
+                      <i class="bi bi-eraser me-1"></i> Clear
+                    </button>
+                    <button type="button" class="btn btn-outline-info text-info d-inline-flex align-items-center gap-1" id="voiceInputBtn" title="Speak Question (Speech-to-Text)">
+                      <i class="bi bi-mic-fill" id="voiceMicIcon"></i>
+                      <span>Voice</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-light text-white-50 d-inline-flex align-items-center gap-1" id="speakAnswerBtn" title="Read Answer Aloud (Text-to-Speech)">
+                      <i class="bi bi-volume-up-fill" id="speakIcon"></i>
+                      <span>Listen</span>
+                    </button>
+                  </div>
                   <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2" id="askAiBtn">
                     <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                     <i class="bi bi-robot" id="btnIcon"></i>
                     <span id="btnText">Ask AI</span>
                   </button>
                 </div>
+
 
               </form>
             </div>

@@ -7,8 +7,8 @@ Serves the complete Manufacturing Assistant frontend:
   - Supervisor Dashboard: /supervisor/index.html
 
 Usage:
-  python serve.py          # Port 8000 (default)
-  python serve.py 3000     # Custom port
+  python serve.py          # Port 3000 (default)
+  python serve.py 8080     # Custom port
 """
 
 import sys
@@ -16,8 +16,9 @@ import os
 import mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 SERVE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 
 class UnifiedHandler(BaseHTTPRequestHandler):

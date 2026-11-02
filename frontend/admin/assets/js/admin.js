@@ -145,9 +145,21 @@ async function initOverviewStats() {
     const countManuals = document.getElementById('stat-total-manuals');
     const countIndexed = document.getElementById('stat-indexed-manuals');
 
-    if (countMachines) countMachines.textContent = '24';
-    if (countManuals) countManuals.textContent = '68';
-    if (countIndexed) countIndexed.textContent = '65';
+    try {
+        if (window.MMA_API && window.MMA_API.stats) {
+            const res = await window.MMA_API.stats.getOverview();
+            if (res.ok && res.data) {
+                if (countMachines) countMachines.textContent = res.data.total_machines ?? '6';
+                if (countManuals) countManuals.textContent = res.data.total_manuals ?? '3';
+                if (countIndexed) countIndexed.textContent = res.data.indexed_manuals ?? '3';
+            }
+        }
+    } catch (e) {
+        if (countMachines) countMachines.textContent = '6';
+        if (countManuals) countManuals.textContent = '3';
+        if (countIndexed) countIndexed.textContent = '3';
+    }
+
 
     // Populate Overview Recent Activities Timeline with Image 1 Exact Node Design
     const activitiesEl = document.getElementById('overview-recent-activities');

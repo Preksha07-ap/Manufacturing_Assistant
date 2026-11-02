@@ -2,7 +2,11 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
+from pathlib import Path
 
+# Add the project root to Python's import path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
 
 def main():
     """Run administrative tasks."""
@@ -15,7 +19,10 @@ def main():
             "available on your PYTHONPATH environment variable? Did you "
             "forget to activate a virtual environment?"
         ) from exc
+    if len(sys.argv) == 2 and sys.argv[1] == 'test':
+        sys.argv.extend(['user_management', 'manufacturing_search'])
     execute_from_command_line(sys.argv)
+
 
 
 if __name__ == '__main__':

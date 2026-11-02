@@ -6,17 +6,23 @@ from qdrant_client.models import (
     PointStruct,
     Filter,
     FieldCondition,
-    MatchValue
+    MatchValue,
+    MatchAny
 )
+from .embeddings import generate_embedding
 
 
-# ==========================================
-# QDRANT CONNECTION
-# ==========================================
+# Qdrant connection
+QDRANT_URL = "http://localhost:6333"
 
 client = QdrantClient(
-    url="http://localhost:6333"
+    url=QDRANT_URL
 )
+
+
+# Collection configuration
+COLLECTION_NAME = "machine_manuals"
+VECTOR_SIZE = 768
 
 
 def get_qdrant_client():
@@ -26,20 +32,19 @@ def get_qdrant_client():
     return client
 
 
-# ==========================================
-# COLLECTION CONFIGURATION
-# ==========================================
-
-COLLECTION_NAME = "machine_manuals"
-VECTOR_SIZE = 768
-
-
 def create_collection():
     """
-    Create the machine manuals collection if it doesn't exist.
+    Create the Qdrant collection if it does not already exist.
     """
 
-    if not client.collection_exists(COLLECTION_NAME):
+    existing_collections = client.get_collections().collections
+
+    collection_names = [
+        collection.name
+        for collection in existing_collections
+    ]
+
+    if COLLECTION_NAME not in collection_names:
 
         client.create_collection(
             collection_name=COLLECTION_NAME,
@@ -49,32 +54,30 @@ def create_collection():
             )
         )
 
-        print(f"Collection '{COLLECTION_NAME}' created.")
+        print("Qdrant collection created successfully!")
 
     else:
-        print(f"Collection '{COLLECTION_NAME}' already exists.")
+        print("Qdrant collection already exists.")
 
 
-# ==========================================
-# STORE DOCUMENT CHUNKS
-# ==========================================
-
-def store_chunks(
-    chunks: list[dict],
-    embeddings: list[list[float]]
-):
+def store_chunks(chunks: list, embeddings: list = None):
     """
     Store document chunks and their embeddings in Qdrant.
+    If embeddings list is not supplied, generates embeddings per chunk.
     """
 
-    if len(chunks) != len(embeddings):
+    if embeddings is not None and len(chunks) != len(embeddings):
         raise ValueError(
             "Number of chunks must match number of embeddings."
         )
 
     points = []
 
-    for chunk, embedding in zip(chunks, embeddings):
+    for index, chunk in enumerate(chunks):
+        if embeddings is not None:
+            embedding = embeddings[index]
+        else:
+            embedding = generate_embedding(chunk["content"])
 
         point = PointStruct(
             id=chunk["chunk_id"],
@@ -84,88 +87,117 @@ def store_chunks(
 
         points.append(point)
 
-    client.upsert(
-        collection_name=COLLECTION_NAME,
-        points=points
-    )
+    if points:
+        client.upsert(
+            collection_name=COLLECTION_NAME,
+            points=points
+        )
 
-    print(
-        f"Successfully stored {len(points)} chunks in Qdrant."
-    )
+    print(f"Successfully stored {len(points)} chunks in Qdrant.")
 
 
-# ==========================================
-# MACHINE-SPECIFIC DOCUMENT RETRIEVAL
-# ==========================================
+class ChunkResult(dict):
+    """
+    Dictionary representation of a chunk that also supports .payload and .score attribute access.
+    """
+    def __init__(self, data):
+        super().__init__(data)
+        self.score = data.get("score")
+        self.payload = data
+
 
 def search_chunks(
-    query_embedding: list[float],
-    machine_id: str,
+    query=None,
+    machine_id: str = None,
     limit: int = 3,
-    manual_id: str = None
+    manual_id=None,
+    query_embedding: list[float] = None
 ):
     """
-    Search relevant chunks for a specific machine
-    and optionally a specific manual.
+    Search Qdrant for the most relevant manual chunks.
+    Supports either a query string or a precomputed query_embedding.
+    Enforces machine_id and optional manual_id filtering.
     """
 
-    if not machine_id:
-        raise ValueError("machine_id is required for retrieval.")
+    if query_embedding is None:
+        if isinstance(query, (list, tuple)):
+            query_embedding = query
+        elif isinstance(query, str) and query.strip():
+            query_embedding = generate_embedding(query)
+        else:
+            raise ValueError("Either query string or query_embedding is required for retrieval.")
 
-    conditions = [
-        FieldCondition(
-            key="machine_id",
-            match=MatchValue(value=machine_id)
-        )
-    ]
+    conditions = []
 
-    if manual_id:
+    if machine_id:
         conditions.append(
             FieldCondition(
-                key="manual_id",
-                match=MatchValue(value=manual_id)
+                key="machine_id",
+                match=MatchValue(value=machine_id)
             )
         )
 
-    search_filter = Filter(must=conditions)
+    if manual_id:
+        if isinstance(manual_id, (list, tuple, set)):
+            conditions.append(
+                FieldCondition(
+                    key="manual_id",
+                    match=MatchAny(any=list(manual_id))
+                )
+            )
+        elif isinstance(manual_id, str) and manual_id.strip():
+            conditions.append(
+                FieldCondition(
+                    key="manual_id",
+                    match=MatchValue(value=manual_id.strip())
+                )
+            )
+
+    query_filter = Filter(must=conditions) if conditions else None
 
     results = client.query_points(
         collection_name=COLLECTION_NAME,
         query=query_embedding,
-        query_filter=search_filter,
+        query_filter=query_filter,
         limit=limit,
         with_payload=True
     ).points
 
-    return [
-        {
+    formatted = []
+    for point in results:
+        payload = point.payload or {}
+        chunk_data = {
             "chunk_id": str(point.id),
             "score": point.score,
-            "content": point.payload.get("content"),
-            "machine_id": point.payload.get("machine_id"),
-            "manual_id": point.payload.get("manual_id"),
-            "section_path": point.payload.get("section_path"),
-            "page_number": point.payload.get("page_number")
+            "content": payload.get("content", ""),
+            "machine_id": payload.get("machine_id"),
+            "manual_id": payload.get("manual_id"),
+            "section_path": payload.get("section_path") or payload.get("title", ""),
+            "title": payload.get("title") or payload.get("section_path", ""),
+            "page_number": payload.get("page_number", 1),
+            "level": payload.get("level"),
+            "parent_path": payload.get("parent_path"),
+            "section_number": payload.get("section_number"),
         }
-        for point in results
-    ]
+        formatted.append(ChunkResult(chunk_data))
 
-# ==========================================
-# RECREATE COLLECTION
-# ==========================================
+    return formatted
 
-def recreate_collection():
+
+def recreate_collection(force: bool = False):
     """
     Delete and recreate the Qdrant collection.
-
-    WARNING: This deletes ALL existing points.
-    Use only for controlled testing.
+    Requires force=True to prevent accidental data loss.
     """
 
-    if client.collection_exists(COLLECTION_NAME):
+    if not force:
+        print("recreate_collection() requires force=True to delete collection. Aborting to protect existing vectors.")
+        return
 
+    existing_collections = [c.name for c in client.get_collections().collections]
+    if COLLECTION_NAME in existing_collections:
         client.delete_collection(COLLECTION_NAME)
-
         print("Old collection deleted.")
 
     create_collection()
+

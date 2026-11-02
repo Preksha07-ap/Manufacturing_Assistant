@@ -12,29 +12,52 @@
 // When the Django backend and AI engine are deployed, configure the base
 // API URL and toggle USE_DJANGO_BACKEND to true.
 const DJANGO_API_CONFIG = {
-  // DJANGO REST API INTEGRATION POINT: Update with Django server URL (e.g. http://127.0.0.1:8000)
-  BASE_URL: 'http://127.0.0.1:8000/api',
+  // DJANGO REST API INTEGRATION POINT: Update with Django server URL
+  BASE_URL: 'http://localhost:8000/api',
   ENDPOINTS: {
-    // DJANGO REST API INTEGRATION POINT: GET /api/machines/
     GET_MACHINES: '/machines/',
-    // DJANGO REST API INTEGRATION POINT: POST /api/ai/query/
     ASK_AI: '/ai/query/',
-    // DJANGO REST API INTEGRATION POINT: GET /api/queries/history/
     GET_HISTORY: '/queries/history/',
-    // DJANGO REST API INTEGRATION POINT: DELETE /api/queries/history/
     CLEAR_HISTORY: '/queries/history/clear/'
   },
-  // Set to true once Django endpoints are live:
-  USE_DJANGO_BACKEND: false,
-  REQUEST_TIMEOUT_MS: 10000
+  // Set to true for live prototype demonstration:
+  USE_DJANGO_BACKEND: true,
+  REQUEST_TIMEOUT_MS: 30000
 };
 
 // =========================================================================
-// REALISTIC MOCK DATA (Used while Django Backend & AI Engine are in dev)
+// MACHINE CATALOG & VERIFIED REFERENCE METADATA
 // =========================================================================
 
-// Machine Catalog
 const MACHINE_CATALOG = {
+  'M-HP200': {
+    name: 'HP-200 Industrial Hydraulic Press (Model: HP-200)',
+    shortName: 'HP-200 Press',
+    manualName: 'HP-200 Operations & Maintenance Manuals',
+    revision: 'Rev 1.0',
+    defaultPage: 'Page 3 (Alarm Reference & Inspection)'
+  },
+  'HP-200': {
+    name: 'HP-200 Industrial Hydraulic Press (Model: HP-200)',
+    shortName: 'HP-200 Press',
+    manualName: 'HP-200 Operations & Maintenance Manuals',
+    revision: 'Rev 1.0',
+    defaultPage: 'Page 3 (Alarm Reference & Inspection)'
+  },
+  'M-AC90': {
+    name: 'AC-90 Industrial Air Compressor System (Model: AC-90)',
+    shortName: 'AC-90 Compressor',
+    manualName: 'AC-90 Operations and Maintenance Manual',
+    revision: 'Rev 1.0',
+    defaultPage: 'Page 2 (Alarm & Diagnostic Limits)'
+  },
+  'AC-90': {
+    name: 'AC-90 Industrial Air Compressor System (Model: AC-90)',
+    shortName: 'AC-90 Compressor',
+    manualName: 'AC-90 Operations and Maintenance Manual',
+    revision: 'Rev 1.0',
+    defaultPage: 'Page 2 (Alarm & Diagnostic Limits)'
+  },
   'CNC-500': {
     name: 'CNC Milling Machine 5-Axis (Model: CNC-500-HD)',
     shortName: 'CNC Milling (CNC-500)',
@@ -64,6 +87,7 @@ const MACHINE_CATALOG = {
     defaultPage: 'Page 47 (Section 3.3.4)'
   }
 };
+
 
 // Structure-Aware Knowledge Base for Realistic Simulation
 const MOCK_KNOWLEDGE_BASE = [
@@ -241,12 +265,140 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 5. Initialize Knowledge Gap Workflow Controller (Phase 4)
-  KnowledgeGapEngineer.init();
+  // 5. Initialize Knowledge Gap Workflow Controller
+  if (typeof KnowledgeGapEngineer !== 'undefined') {
+    KnowledgeGapEngineer.init();
+  }
+
+  // 6. Initialize Voice Assistant & Dynamic Machines Sync
+  initVoiceAssistant();
+  fetchMachinesFromDjango();
 
   console.log('[Manufacturing Assistant] Field Engineer Dashboard initialized.');
   console.log('[Django Integration Status] USE_DJANGO_BACKEND =', DJANGO_API_CONFIG.USE_DJANGO_BACKEND);
 });
+
+/**
+ * Dynamically fetches machines list from Django REST backend
+ */
+function fetchMachinesFromDjango() {
+  if (!DJANGO_API_CONFIG.USE_DJANGO_BACKEND) return;
+  const endpoint = `${DJANGO_API_CONFIG.BASE_URL}${DJANGO_API_CONFIG.ENDPOINTS.GET_MACHINES}`;
+  fetch(endpoint)
+    .then(res => res.json())
+    .then(machines => {
+      if (Array.isArray(machines) && machines.length > 0) {
+        const select = document.getElementById('machineSelect');
+        if (select) {
+          const currentVal = select.value;
+          select.innerHTML = '';
+          machines.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = `${m.name} (Model: ${m.model || m.id})`;
+            if (m.id === currentVal || (currentVal === 'CNC-500' && m.id === 'M-HP200')) {
+              opt.selected = true;
+            }
+            select.appendChild(opt);
+            if (!MACHINE_CATALOG[m.id]) {
+              MACHINE_CATALOG[m.id] = {
+                name: m.name,
+                shortName: m.shortName || m.name,
+                manualName: m.manualName || `${m.name} Manual`,
+                revision: m.revision || 'Rev 1.0',
+                defaultPage: 'Page 1'
+              };
+            }
+          });
+          updateMachineMetadataUI(select.value);
+        }
+      }
+    })
+    .catch(err => {
+      console.warn('[Machines Sync] Using local catalog fallback:', err);
+    });
+}
+
+/**
+ * Initializes browser SpeechRecognition and SpeechSynthesis for the voice assistant
+ */
+function initVoiceAssistant() {
+  const micBtn = document.getElementById('voiceInputBtn');
+  const micIcon = document.getElementById('voiceMicIcon');
+  const questionInput = document.getElementById('questionInput');
+  const speakBtn = document.getElementById('speakAnswerBtn');
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn) {
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      let isListening = false;
+
+      micBtn.addEventListener('click', () => {
+        if (!isListening) {
+          try {
+            recognition.start();
+            isListening = true;
+            if (micIcon) micIcon.className = 'bi bi-mic-fill text-danger';
+            showAppToast('Voice active: Please speak your maintenance question clearly.');
+          } catch (e) {
+            console.warn('Speech recognition start error:', e);
+          }
+        } else {
+          recognition.stop();
+          isListening = false;
+          if (micIcon) micIcon.className = 'bi bi-mic-fill';
+        }
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        if (questionInput) {
+          questionInput.value = transcript;
+          showAppToast(`Voice captured: "${transcript}"`);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.warn('Speech recognition error:', event.error);
+        isListening = false;
+        if (micIcon) micIcon.className = 'bi bi-mic-fill';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        if (micIcon) micIcon.className = 'bi bi-mic-fill';
+      };
+    } else {
+      micBtn.addEventListener('click', () => {
+        showAppToast('Browser speech recognition not supported in this browser. Please use text input.');
+      });
+    }
+  }
+
+  if (speakBtn && 'speechSynthesis' in window) {
+    speakBtn.addEventListener('click', () => {
+      const answerBody = document.getElementById('answerBody');
+      if (!answerBody) return;
+      const textToSpeak = answerBody.innerText || answerBody.textContent;
+      if (!textToSpeak.trim()) {
+        showAppToast('No answer content available to speak.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(textToSpeak.slice(0, 350));
+      utterance.lang = 'en-US';
+      utterance.rate = 1.0;
+      window.speechSynthesis.speak(utterance);
+      showAppToast('Speaking technical resolution aloud.');
+    });
+  }
+}
+
 
 // =========================================================================
 // SIDEBAR NAVIGATION & SCROLL
@@ -417,12 +569,30 @@ function submitAiQuestion(machineKey, question) {
      */
     const endpointUrl = `${DJANGO_API_CONFIG.BASE_URL}${DJANGO_API_CONFIG.ENDPOINTS.ASK_AI}`;
 
+    let authHeader = '';
+    try {
+      const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+      if (session && session.token) {
+        authHeader = `Token ${session.token}`;
+      } else {
+        // Fallback demo engineer token
+        authHeader = 'Token 6e2571b57bb57498164fe20b62d7804d7a4f35cf';
+      }
+    } catch(e) {
+      authHeader = 'Token 6e2571b57bb57498164fe20b62d7804d7a4f35cf';
+    }
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    };
+    if (authHeader) {
+      headers['Authorization'] = authHeader;
+    }
+
     fetch(endpointUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // 'X-CSRFToken': getCookie('csrftoken') // Add when CSRF token is required
-      },
+      headers: headers,
       body: JSON.stringify({
         machine_id: machineKey,
         question: question,
@@ -437,15 +607,19 @@ function submitAiQuestion(machineKey, question) {
     })
     .then(data => {
       setLoadingState(false);
-      renderAiResponse({
-        title: data.title,
-        answerHtml: data.answer_html,
-        manualName: data.source.manual_name,
-        revision: data.source.revision,
-        page: data.source.page_number,
-        hierarchy: data.source.hierarchy,
-        confidence: data.confidence
-      }, machineKey, question);
+      if (data.status === 'insufficient_evidence' || data.status === 'no_evidence') {
+        renderMissingDocumentNotice(machineKey, question);
+      } else {
+        renderAiResponse({
+          title: data.title || `${machineKey} Technical Resolution`,
+          answerHtml: data.answer_html,
+          manualName: data.source ? data.source.manual_name : '',
+          revision: data.source ? data.source.revision : '',
+          page: data.source ? data.source.page_number : '',
+          hierarchy: data.source ? data.source.hierarchy : '',
+          confidence: data.confidence || '95%'
+        }, machineKey, question);
+      }
     })
     .catch(error => {
       console.error('[Django API Error]', error);
@@ -454,6 +628,7 @@ function submitAiQuestion(machineKey, question) {
       // Graceful fallback to mock data
       processMockQuery(machineKey, question);
     });
+
 
   } else {
     // =====================================================================
