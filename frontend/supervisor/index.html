@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/workflow-components.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="industrial-theme">
@@ -181,6 +182,9 @@
           <span id="incidentBadgeCount" class="badge bg-danger ms-1">3</span>
         </button>
 
+                <!-- Workflow Notification Bell Mount Point -->
+        <div id="supervisorWorkflowNotifMount" class="d-inline-flex align-items-center"></div>
+
         <!-- User Profile Pill -->
         <div class="unified-profile-pill">
           <div class="unified-profile-avatar" style="background: linear-gradient(135deg, #6366f1, #3b82f6);">
@@ -215,6 +219,10 @@
       <div class="d-flex align-items-center gap-2">
         <button class="btn btn-sm btn-secondary-glass" data-bs-toggle="modal" data-bs-target="#broadcastModal">
           <i class="bi bi-megaphone-fill text-warning"></i> <span>Broadcast Notice</span>
+        </button>
+                <button class="btn btn-sm btn-secondary-glass position-relative" onclick="switchToTab('knowledge-gaps-tab')">
+          <i class="bi bi-journal-arrow-up text-warning"></i> <span>Gap Requests</span>
+          <span class="badge bg-warning text-dark ms-1" id="headerGapRequestsBadge">3</span>
         </button>
         <button class="btn btn-sm btn-secondary-glass position-relative" onclick="switchToTab('incidents-tab')">
           <i class="bi bi-bell-fill text-warning"></i> <span>Incidents</span>
@@ -299,7 +307,149 @@
               <i class="bi bi-shield-fill-check fs-3"></i>
             </div>
           </div>
-          <div class="stat-card-wave"></div>
+          <div class="stat-card-wave">          <!-- TAB 5: KNOWLEDGE GAP REQUESTS (THREE-ROLE WORKFLOW) -->
+          <div class="tab-pane fade" id="knowledge-gaps-pane" role="tabpanel">
+            
+            <!-- A. Knowledge Gap Overview Summary Cards -->
+            <div class="row g-3 mb-4">
+              <!-- Total Requests -->
+              <div class="col-xl-3 col-sm-6">
+                <div class="card shadow-sm border-0 h-100 stat-card">
+                  <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                      <span class="text-muted small text-uppercase fw-semibold">Total Requests</span>
+                      <h3 class="fw-bold mb-0 mt-1 text-white" id="kgrStatTotal">4</h3>
+                      <div class="small mt-1 text-muted">
+                        <i class="bi bi-layers-fill me-1 text-warning"></i>All Logged Gaps
+                      </div>
+                    </div>
+                    <div class="stat-icon rounded-3 p-3">
+                      <i class="bi bi-journal-bookmark-fill fs-3 text-warning"></i>
+                    </div>
+                  </div>
+                  <div class="stat-card-wave"></div>
+                </div>
+              </div>
+
+              <!-- Pending Requests -->
+              <div class="col-xl-3 col-sm-6">
+                <div class="card shadow-sm border-0 h-100 stat-card">
+                  <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                      <span class="text-muted small text-uppercase fw-semibold">Pending Investigation</span>
+                      <h3 class="fw-bold mb-0 mt-1 text-warning" id="kgrStatPending">1</h3>
+                      <div class="small mt-1 text-warning">
+                        <i class="bi bi-clock-history me-1"></i>Awaiting Supervisor Review
+                      </div>
+                    </div>
+                    <div class="stat-icon rounded-3 p-3">
+                      <i class="bi bi-hourglass-split fs-3 text-warning"></i>
+                    </div>
+                  </div>
+                  <div class="stat-card-wave"></div>
+                </div>
+              </div>
+
+              <!-- Requests Under Review -->
+              <div class="col-xl-3 col-sm-6">
+                <div class="card shadow-sm border-0 h-100 stat-card">
+                  <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                      <span class="text-muted small text-uppercase fw-semibold">Under Review</span>
+                      <h3 class="fw-bold mb-0 mt-1 text-info" id="kgrStatReview">1</h3>
+                      <div class="small mt-1 text-info">
+                        <i class="bi bi-search me-1"></i>Investigating Manuals
+                      </div>
+                    </div>
+                    <div class="stat-icon rounded-3 p-3">
+                      <i class="bi bi-eyeglasses fs-3 text-info"></i>
+                    </div>
+                  </div>
+                  <div class="stat-card-wave"></div>
+                </div>
+              </div>
+
+              <!-- Completed Requests -->
+              <div class="col-xl-3 col-sm-6">
+                <div class="card shadow-sm border-0 h-100 stat-card">
+                  <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                      <span class="text-muted small text-uppercase fw-semibold">Completed / Resolved</span>
+                      <h3 class="fw-bold mb-0 mt-1 text-success" id="kgrStatCompleted">2</h3>
+                      <div class="small mt-1 text-success">
+                        <i class="bi bi-check-circle-fill me-1"></i>Indexed or Forwarded
+                      </div>
+                    </div>
+                    <div class="stat-icon rounded-3 p-3">
+                      <i class="bi bi-patch-check-fill fs-3 text-success"></i>
+                    </div>
+                  </div>
+                  <div class="stat-card-wave"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- C. Knowledge Gap Requests Table & Search Filters -->
+            <div class="card border mb-3">
+              <div class="card-header py-3 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-journal-text fs-5 text-warning"></i>
+                  <div>
+                    <h6 class="fw-bold mb-0 text-white">Knowledge Gap Requests Queue</h6>
+                    <small class="text-muted">Unanswered questions submitted by Field Engineers requiring technical manual resolution.</small>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <button type="button" class="btn btn-sm btn-secondary-glass" onclick="KnowledgeGapSupervisor.refreshTable()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search and Filters Bar -->
+              <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(20, 16, 14, 0.4);">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="small text-muted fw-bold">Filter Status:</span>
+                  <div class="btn-group btn-group-sm" role="group" id="kgrFilterStatusGroup">
+                    <button type="button" class="btn btn-outline-secondary active" data-status="all">All</button>
+                    <button type="button" class="btn btn-outline-warning" data-status="Pending">Pending</button>
+                    <button type="button" class="btn btn-outline-info" data-status="Under Review">Under Review</button>
+                    <button type="button" class="btn btn-outline-primary" data-status="PDF Submitted to Admin">PDF Submitted</button>
+                    <button type="button" class="btn btn-outline-success" data-status="Resolved">Resolved</button>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2" style="min-width: 260px;">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-dark border-secondary text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" id="kgrSearchInput" class="form-control" placeholder="Search ID, engineer, machine, question...">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Requests Table -->
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="kgrTable">
+                  <thead>
+                    <tr class="small text-muted">
+                      <th class="ps-3">Request ID</th>
+                      <th>Engineer</th>
+                      <th>Machine / Asset</th>
+                      <th>Original Question</th>
+                      <th>Date &amp; Time</th>
+                      <th>Status</th>
+                      <th class="text-end pe-3">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="small" id="kgrTableBody">
+                    <!-- Populated via script.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+</div>
         </div>
       </div>
     </div>
@@ -327,6 +477,12 @@
           <li class="nav-item" role="presentation">
             <button class="nav-link py-2 fw-semibold" id="shift-tab" data-bs-toggle="tab" data-bs-target="#shift-pane" type="button" role="tab">
               <i class="bi bi-card-checklist me-1"></i> Shift Handover & Logs
+            </button>
+          </li>
+                  <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold position-relative" id="knowledge-gaps-tab" data-bs-toggle="tab" data-bs-target="#knowledge-gaps-pane" type="button" role="tab">
+              <i class="bi bi-journal-arrow-up me-1 text-warning"></i> Knowledge Gap Requests
+              <span class="badge bg-warning text-dark ms-1" id="tabGapRequestsBadge">3</span>
             </button>
           </li>
         </ul>
@@ -904,6 +1060,201 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Custom JS -->
   <script src="assets/js/script.js"></script>
+  <!-- ============================================================
+       MODAL 1: SUPERVISOR REQUEST DETAILS MODAL
+       ============================================================ -->
+  <div class="modal fade" id="kgrDetailsModal" tabindex="-1" aria-labelledby="kgrDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded p-2 bg-warning-subtle text-warning">
+              <i class="bi bi-journal-text fs-5"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fs-6 fw-bold mb-0 text-white" id="kgrDetailsModalLabel">Knowledge Gap Request Details</h5>
+              <small class="text-muted" id="kgrModalRequestId">Request ID: KGR-1042</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <!-- Request Status Banner -->
+          <div class="d-flex justify-content-between align-items-center p-3 rounded mb-3" style="background: rgba(30, 24, 20, 0.8); border: 1px solid var(--lux-panel-border);">
+            <div>
+              <span class="text-muted small text-uppercase d-block" style="font-size:0.7rem;">Current Lifecycle Status</span>
+              <span id="kgrModalStatusBadge" class="badge-gap pending mt-1">Pending</span>
+            </div>
+            <div class="text-end">
+              <span class="text-muted small text-uppercase d-block" style="font-size:0.7rem;">Logged Timestamp</span>
+              <span id="kgrModalTimestamp" class="small text-white fw-bold">Today at 08:15 AM</span>
+            </div>
+          </div>
+
+          <!-- Metadata Row -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="p-3 rounded border border-secondary border-opacity-25 bg-dark">
+                <span class="text-muted small text-uppercase d-block" style="font-size:0.7rem;">Field Engineer</span>
+                <div class="fw-bold text-white mt-1" id="kgrModalEngineerName">Marcus Chen</div>
+                <small class="text-muted font-monospace" id="kgrModalEngineerId">ID: ENG-102 &bull; Shift A</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded border border-secondary border-opacity-25 bg-dark">
+                <span class="text-muted small text-uppercase d-block" style="font-size:0.7rem;">Associated Machinery / Asset</span>
+                <div class="fw-bold text-white mt-1" id="kgrModalMachineName">Hydraulic Injection Molding Press (HMP-250-V)</div>
+                <small class="text-muted font-monospace" id="kgrModalMachineId">Tag: HMP-250</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Original Engineer Question -->
+          <div class="mb-3">
+            <label class="form-label text-muted small text-uppercase fw-bold">Original Engineer Question</label>
+            <div class="p-3 rounded border border-warning border-opacity-30" style="background: rgba(245, 158, 11, 0.05);">
+              <p class="mb-0 text-white fw-semibold" id="kgrModalQuestionText">
+                "What is the laser cutting nozzle alignment spec and hydraulic pressure differential for HMP-250?"
+              </p>
+            </div>
+          </div>
+
+          <!-- Existing Submitted PDF (if any) -->
+          <div class="mb-3 d-none" id="kgrModalExistingPdfBox">
+            <label class="form-label text-muted small text-uppercase fw-bold">Associated Technical PDF (Submitted to Admin)</label>
+            <div class="p-3 rounded border border-success border-opacity-30 d-flex justify-content-between align-items-center" style="background: rgba(16, 185, 129, 0.06);">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-file-earmark-pdf-fill fs-3 text-danger"></i>
+                <div>
+                  <div class="fw-bold text-white small" id="kgrModalExistingPdfName">Manual-Doc.pdf</div>
+                  <div class="text-muted" style="font-size:0.75rem;" id="kgrModalExistingPdfNotes">OEM manual reference</div>
+                </div>
+              </div>
+              <span class="badge bg-success-subtle text-success">PDF Attached</span>
+            </div>
+          </div>
+
+          <!-- Supervisor Notes -->
+          <div class="mb-3">
+            <label for="kgrModalNotesInput" class="form-label text-muted small text-uppercase fw-bold">Supervisor Investigation Notes</label>
+            <textarea id="kgrModalNotesInput" class="form-control" rows="3" placeholder="Enter findings, OEM bulletin reference, or catalog number..."></textarea>
+            <div class="form-text text-muted">Notes help document the technical resolution rationale for Admin approval.</div>
+          </div>
+        </div>
+
+        <div class="modal-footer d-flex justify-content-between">
+          <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Close</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondary-glass text-info" id="btnMarkUnderReview">
+              <i class="bi bi-search me-1"></i> Mark Under Review
+            </button>
+            <button type="button" class="btn btn-primary" id="btnOpenSubmitPdfModal">
+              <i class="bi bi-file-earmark-arrow-up-fill me-1"></i> Attach &amp; Submit PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: SUPERVISOR PDF SUBMISSION MODAL
+       ============================================================ -->
+  <div class="modal fade" id="kgrPdfModal" tabindex="-1" aria-labelledby="kgrPdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded p-2 bg-primary-subtle text-primary">
+              <i class="bi bi-file-earmark-pdf-fill fs-5"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fs-6 fw-bold mb-0 text-white" id="kgrPdfModalLabel">Submit Technical PDF to Admin</h5>
+              <small class="text-muted">[Frontend Simulation: Submits document for Admin review &amp; indexing approval]</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <!-- Associated Question Preview -->
+          <div class="p-3 rounded mb-3 border border-secondary border-opacity-25 bg-dark">
+            <span class="text-muted small text-uppercase fw-bold d-block" style="font-size:0.7rem;">Resolving Request</span>
+            <div class="fw-bold text-white small mt-1" id="kgrPdfTargetTitle">KGR-1042 &bull; Hydraulic Press Unit</div>
+            <div class="text-white-50 small mt-1 italic" id="kgrPdfTargetQuestion">"What is the laser cutting nozzle alignment spec...?"</div>
+          </div>
+
+          <!-- File Validation Error Banner (initially hidden) -->
+          <div class="alert alert-danger d-none py-2 px-3 small mb-3 align-items-center gap-2" id="kgrPdfErrorAlert" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5 text-danger flex-shrink-0"></i>
+            <span id="kgrPdfErrorMessage">Invalid file format. Please upload a technical PDF document (.pdf only).</span>
+          </div>
+
+          <!-- Success Banner (initially hidden) -->
+          <div class="alert alert-success d-none py-3 px-3 mb-3 align-items-center gap-2" id="kgrPdfSuccessAlert" role="alert">
+            <i class="bi bi-check-circle-fill fs-4 text-success flex-shrink-0"></i>
+            <div>
+              <strong class="d-block text-white">PDF submitted successfully. Waiting for Admin approval.</strong>
+              <small class="text-white-50">Request status updated to "PDF Submitted to Admin". Notification sent to Admin console.</small>
+            </div>
+          </div>
+
+          <!-- File Picker Dropzone Area -->
+          <div id="kgrPdfFormFields">
+            <label class="form-label text-muted small text-uppercase fw-bold">Select Technical Manual PDF</label>
+            
+            <div class="workflow-pdf-dropzone p-4 mb-2 text-center" id="kgrDropzone">
+              <i class="bi bi-cloud-arrow-up fs-1 text-warning d-block mb-2"></i>
+              <div class="fw-bold text-white small">Drag and drop technical manual PDF here, or click to browse</div>
+              <small class="text-muted d-block mt-1">Supported format: <strong>.pdf</strong> only. Maximum size: 50 MB.</small>
+              <input type="file" id="kgrFileInput" accept=".pdf,application/pdf" class="d-none">
+            </div>
+
+            <!-- Selected File Metadata Card (Hidden until file selected) -->
+            <div class="workflow-selected-file-card d-none mb-3" id="kgrSelectedFileCard">
+              <div class="d-flex align-items-center gap-2 overflow-hidden">
+                <i class="bi bi-file-earmark-pdf-fill fs-3 text-danger flex-shrink-0"></i>
+                <div class="text-truncate">
+                  <div class="fw-bold text-white small text-truncate" id="kgrSelectedFileName">Manual.pdf</div>
+                  <div class="text-muted" style="font-size:0.72rem;" id="kgrSelectedFileSize">3.4 MB</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" id="btnRemoveSelectedPdf" title="Remove file">
+                <i class="bi bi-trash3 me-1"></i> Replace
+              </button>
+            </div>
+
+            <!-- Short Explanation Textarea -->
+            <div class="mb-3 mt-3">
+              <label for="kgrExplanationInput" class="form-label text-muted small text-uppercase fw-bold">
+                Supervisor Explanation / Relevance Notes <span class="text-danger">*</span>
+              </label>
+              <textarea id="kgrExplanationInput" class="form-control" rows="3" placeholder="Explain which section, chapter, or schematic in this PDF covers the engineer's question..." required></textarea>
+            </div>
+
+            <div class="alert alert-info py-2 px-3 small d-flex align-items-center gap-2 mb-0">
+              <i class="bi bi-info-circle-fill text-info flex-shrink-0"></i>
+              <div>
+                <strong>Supervisor Role Boundary:</strong> Submitting this document forwards it to the System Admin for governance review and publishing approval.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer d-flex justify-content-between">
+          <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btnSubmitPdfToAdmin">
+            <i class="bi bi-send-fill me-1"></i> Submit PDF to Admin for Approval
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Gap Workflow Shared Library -->
+  <script src="../assets/js/knowledge-gap-workflow.js"></script>
 </body>
 </html>
 

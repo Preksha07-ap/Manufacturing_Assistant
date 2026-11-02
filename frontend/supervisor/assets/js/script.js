@@ -296,3 +296,493 @@ function escapeHtml(str) {
   );
 }
 
+
+// =========================================================================
+// KNOWLEDGE GAP WORKFLOW - SUPERVISOR CONTROLLER (PHASE 2)
+// Frontend simulation and interaction adapter connecting to KnowledgeGapWorkflow
+// =========================================================================
+const KnowledgeGapSupervisor = {
+  activeRequestId: null,
+  selectedPdfFile: null,
+  currentStatusFilter: 'all',
+  currentSearchQuery: '',
+
+  init: function () {
+    if (typeof KnowledgeGapWorkflow === 'undefined') {
+      console.warn('[KnowledgeGapSupervisor] KnowledgeGapWorkflow service not loaded.');
+      return;
+    }
+
+    // 1. Mount Topbar Notification Bell
+    KnowledgeGapWorkflow.renderNotificationBell('#supervisorWorkflowNotifMount', 'supervisor', (action) => {
+      switchToTab('knowledge-gaps-tab');
+      if (action && action.reqId) {
+        this.openRequestDetails(action.reqId);
+      }
+    });
+
+    // 2. Initial Render
+    this.renderTable();
+    this.updateOverviewCards();
+    this.updateBadges();
+
+    // 3. Setup Filter & Search Event Listeners
+    this.setupFilters();
+
+    // 4. Setup PDF Dropzone & Submission Listeners
+    this.setupPdfUpload();
+
+    // 5. Setup Action Buttons
+    this.setupActions();
+
+    console.log('[KnowledgeGapSupervisor] Initialized successfully.');
+  },
+
+  updateBadges: function () {
+    const requests = KnowledgeGapWorkflow.getRequests();
+    const pendingCount = requests.filter(r => r.status === 'Pending' || r.status === 'Under Review').length;
+
+    const tabBadge = document.getElementById('tabGapRequestsBadge');
+    if (tabBadge) tabBadge.textContent = pendingCount;
+
+    const headerBadge = document.getElementById('headerGapRequestsBadge');
+    if (headerBadge) headerBadge.textContent = pendingCount;
+  },
+
+  updateOverviewCards: function () {
+    const all = KnowledgeGapWorkflow.getRequests();
+    const total = all.length;
+    const pending = all.filter(r => r.status === 'Pending').length;
+    const review = all.filter(r => r.status === 'Under Review').length;
+    const completed = all.filter(r => r.status === 'Resolved' || r.status === 'PDF Submitted to Admin').length;
+
+    const elTotal = document.getElementById('kgrStatTotal');
+    const elPending = document.getElementById('kgrStatPending');
+    const elReview = document.getElementById('kgrStatReview');
+    const elCompleted = document.getElementById('kgrStatCompleted');
+
+    if (elTotal) elTotal.textContent = total;
+    if (elPending) elPending.textContent = pending;
+    if (elReview) elReview.textContent = review;
+    if (elCompleted) elCompleted.textContent = completed;
+  },
+
+  setupFilters: function () {
+    const filterBtns = document.querySelectorAll('#kgrFilterStatusGroup button');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.currentStatusFilter = btn.getAttribute('data-status');
+        this.renderTable();
+      });
+    });
+
+    const searchInput = document.getElementById('kgrSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.currentSearchQuery = e.target.value.trim();
+        this.renderTable();
+      });
+    }
+  },
+
+  renderTable: function () {
+    const tbody = document.getElementById('kgrTableBody');
+    if (!tbody) return;
+
+    const requests = KnowledgeGapWorkflow.getRequests({
+      status: this.currentStatusFilter,
+      search: this.currentSearchQuery
+    });
+
+    if (requests.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-3 d-block mb-1 text-muted"></i>
+            No knowledge gap requests found matching the current criteria.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = requests.map(r => {
+      const dateFormatted = new Date(r.createdAt).toLocaleDateString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      let statusBadgeClass = 'pending';
+      if (r.status === 'Under Review') statusBadgeClass = 'under-review';
+      else if (r.status === 'PDF Submitted to Admin') statusBadgeClass = 'pdf-submitted';
+      else if (r.status === 'Resolved') statusBadgeClass = 'resolved';
+      else if (r.status === 'Rejected') statusBadgeClass = 'rejected';
+
+      return `
+        <tr id="row-kgr-${r.id}">
+          <td class="ps-3 fw-bold font-monospace text-white">${r.id}</td>
+          <td>
+            <div class="fw-semibold text-white">${escapeHtml(r.engineerName)}</div>
+            <small class="text-muted font-monospace">${r.engineerId}</small>
+          </td>
+          <td>
+            <span class="text-white-50 text-truncate d-inline-block" style="max-width: 170px;" title="${escapeHtml(r.machineName)}">
+              ${escapeHtml(r.machineName)}
+            </span>
+          </td>
+          <td>
+            <div class="text-white text-truncate" style="max-width: 280px;" title="${escapeHtml(r.question)}">
+              "${escapeHtml(r.question)}"
+            </div>
+            ${r.submittedPdf ? `<small class="text-success"><i class="bi bi-paperclip me-1"></i>${escapeHtml(r.submittedPdf.fileName)}</small>` : ''}
+          </td>
+          <td class="text-nowrap text-muted">${dateFormatted}</td>
+          <td>
+            <span class="badge-gap ${statusBadgeClass}">
+              ${r.status}
+            </span>
+          </td>
+          <td class="text-end pe-3 text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" onclick="KnowledgeGapSupervisor.openRequestDetails('${r.id}')">
+              <i class="bi bi-eye me-1"></i> View Details
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  },
+
+  refreshTable: function () {
+    this.renderTable();
+    this.updateOverviewCards();
+    this.updateBadges();
+    showSupervisorToast('Knowledge gap queue refreshed.');
+  },
+
+  openRequestDetails: function (requestId) {
+    const req = KnowledgeGapWorkflow.getRequestById(requestId);
+    if (!req) return;
+
+    this.activeRequestId = requestId;
+
+    document.getElementById('kgrModalRequestId').textContent = `Request ID: ${req.id}`;
+    
+    // Status Badge
+    let statusBadgeClass = 'pending';
+    if (req.status === 'Under Review') statusBadgeClass = 'under-review';
+    else if (req.status === 'PDF Submitted to Admin') statusBadgeClass = 'pdf-submitted';
+    else if (req.status === 'Resolved') statusBadgeClass = 'resolved';
+    else if (req.status === 'Rejected') statusBadgeClass = 'rejected';
+
+    const statusBadge = document.getElementById('kgrModalStatusBadge');
+    if (statusBadge) {
+      statusBadge.className = `badge-gap ${statusBadgeClass} mt-1`;
+      statusBadge.textContent = req.status;
+    }
+
+    const dateFormatted = new Date(req.createdAt).toLocaleString([], {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    document.getElementById('kgrModalTimestamp').textContent = dateFormatted;
+    document.getElementById('kgrModalEngineerName').textContent = req.engineerName;
+    document.getElementById('kgrModalEngineerId').textContent = `ID: ${req.engineerId}`;
+    document.getElementById('kgrModalMachineName').textContent = req.machineName;
+    document.getElementById('kgrModalMachineId').textContent = `Tag: ${req.machineId}`;
+    document.getElementById('kgrModalQuestionText').textContent = `"${req.question}"`;
+
+    // Notes Input
+    const notesInput = document.getElementById('kgrModalNotesInput');
+    if (notesInput) {
+      notesInput.value = req.supervisorNotes || '';
+    }
+
+    // Existing PDF box
+    const existingPdfBox = document.getElementById('kgrModalExistingPdfBox');
+    if (existingPdfBox) {
+      if (req.submittedPdf) {
+        existingPdfBox.classList.remove('d-none');
+        document.getElementById('kgrModalExistingPdfName').textContent = req.submittedPdf.fileName;
+        document.getElementById('kgrModalExistingPdfNotes').textContent = req.submittedPdf.explanation || 'Submitted by Supervisor.';
+      } else {
+        existingPdfBox.classList.add('d-none');
+      }
+    }
+
+    // Button states
+    const btnUnderReview = document.getElementById('btnMarkUnderReview');
+    if (btnUnderReview) {
+      if (req.status === 'Under Review' || req.status === 'PDF Submitted to Admin' || req.status === 'Resolved') {
+        btnUnderReview.classList.add('d-none');
+      } else {
+        btnUnderReview.classList.remove('d-none');
+      }
+    }
+
+    const btnSubmitPdf = document.getElementById('btnOpenSubmitPdfModal');
+    if (btnSubmitPdf) {
+      if (req.status === 'Resolved') {
+        btnSubmitPdf.classList.add('d-none');
+      } else {
+        btnSubmitPdf.classList.remove('d-none');
+      }
+    }
+
+    const modalEl = document.getElementById('kgrDetailsModal');
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  },
+
+  setupActions: function () {
+    // Mark Under Review
+    const btnMarkReview = document.getElementById('btnMarkUnderReview');
+    if (btnMarkReview) {
+      btnMarkReview.addEventListener('click', () => {
+        if (!this.activeRequestId) return;
+        const notes = document.getElementById('kgrModalNotesInput')?.value || '';
+        
+        KnowledgeGapWorkflow.updateRequestStatus(this.activeRequestId, 'Under Review', notes);
+        this.renderTable();
+        this.updateOverviewCards();
+        this.updateBadges();
+
+        // Close details modal
+        const modalEl = document.getElementById('kgrDetailsModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        showSupervisorToast(`Request ${this.activeRequestId} marked as Under Review.`);
+      });
+    }
+
+    // Open PDF Submission Modal from Details Modal
+    const btnOpenPdf = document.getElementById('btnOpenSubmitPdfModal');
+    if (btnOpenPdf) {
+      btnOpenPdf.addEventListener('click', () => {
+        // Close details modal first
+        const detailsModalEl = document.getElementById('kgrDetailsModal');
+        const detailsModal = bootstrap.Modal.getInstance(detailsModalEl);
+        if (detailsModal) detailsModal.hide();
+
+        // Open PDF modal
+        setTimeout(() => {
+          this.openPdfModal(this.activeRequestId);
+        }, 300);
+      });
+    }
+  },
+
+  openPdfModal: function (requestId) {
+    const req = KnowledgeGapWorkflow.getRequestById(requestId);
+    if (!req) return;
+
+    this.activeRequestId = requestId;
+    this.selectedPdfFile = null;
+
+    // Reset Form & Alerts
+    document.getElementById('kgrPdfTargetTitle').textContent = `${req.id} • ${req.machineName}`;
+    document.getElementById('kgrPdfTargetQuestion').textContent = `"${req.question}"`;
+    document.getElementById('kgrExplanationInput').value = '';
+
+    const errorAlert = document.getElementById('kgrPdfErrorAlert');
+    if (errorAlert) errorAlert.classList.add('d-none');
+
+    const successAlert = document.getElementById('kgrPdfSuccessAlert');
+    if (successAlert) successAlert.classList.add('d-none');
+
+    const formFields = document.getElementById('kgrPdfFormFields');
+    if (formFields) formFields.classList.remove('d-none');
+
+    const btnSubmit = document.getElementById('btnSubmitPdfToAdmin');
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.classList.remove('d-none');
+    }
+
+    this.resetDropzoneUI();
+
+    const modalEl = document.getElementById('kgrPdfModal');
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  },
+
+  setupPdfUpload: function () {
+    const dropzone = document.getElementById('kgrDropzone');
+    const fileInput = document.getElementById('kgrFileInput');
+    const btnRemove = document.getElementById('btnRemoveSelectedPdf');
+    const btnSubmit = document.getElementById('btnSubmitPdfToAdmin');
+
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          this.handleFileSelection(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          this.handleFileSelection(e.target.files[0]);
+        }
+      });
+    }
+
+    if (btnRemove) {
+      btnRemove.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.resetDropzoneUI();
+      });
+    }
+
+    if (btnSubmit) {
+      btnSubmit.addEventListener('click', () => {
+        this.submitPdfToAdmin();
+      });
+    }
+  },
+
+  handleFileSelection: function (file) {
+    const errorAlert = document.getElementById('kgrPdfErrorAlert');
+    const errorMsg = document.getElementById('kgrPdfErrorMessage');
+
+    // Frontend validation: PDF files only
+    const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+    if (!isPdf) {
+      if (errorAlert && errorMsg) {
+        errorMsg.textContent = `Invalid file format "${file.name}". Please upload a technical PDF document (.pdf only).`;
+        errorAlert.classList.remove('d-none');
+        errorAlert.classList.add('d-flex');
+      }
+      this.resetDropzoneUI();
+      return;
+    }
+
+    // Size limit check (50 MB)
+    if (file.size > 50 * 1024 * 1024) {
+      if (errorAlert && errorMsg) {
+        errorMsg.textContent = 'File size exceeds maximum threshold of 50 MB.';
+        errorAlert.classList.remove('d-none');
+        errorAlert.classList.add('d-flex');
+      }
+      this.resetDropzoneUI();
+      return;
+    }
+
+    // File is valid
+    if (errorAlert) {
+      errorAlert.classList.add('d-none');
+      errorAlert.classList.remove('d-flex');
+    }
+
+    this.selectedPdfFile = file;
+
+    // Show selected card, hide dropzone
+    const dropzone = document.getElementById('kgrDropzone');
+    const fileCard = document.getElementById('kgrSelectedFileCard');
+    const fileNameEl = document.getElementById('kgrSelectedFileName');
+    const fileSizeEl = document.getElementById('kgrSelectedFileSize');
+
+    if (dropzone) dropzone.classList.add('d-none');
+    if (fileCard) fileCard.classList.remove('d-none');
+    if (fileNameEl) fileNameEl.textContent = file.name;
+    if (fileSizeEl) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      fileSizeEl.textContent = `${sizeMb} MB &bull; Ready for upload`;
+    }
+  },
+
+  resetDropzoneUI: function () {
+    this.selectedPdfFile = null;
+    const dropzone = document.getElementById('kgrDropzone');
+    const fileCard = document.getElementById('kgrSelectedFileCard');
+    const fileInput = document.getElementById('kgrFileInput');
+
+    if (dropzone) dropzone.classList.remove('d-none');
+    if (fileCard) fileCard.classList.add('d-none');
+    if (fileInput) fileInput.value = '';
+  },
+
+  submitPdfToAdmin: function () {
+    const errorAlert = document.getElementById('kgrPdfErrorAlert');
+    const errorMsg = document.getElementById('kgrPdfErrorMessage');
+    const explanationInput = document.getElementById('kgrExplanationInput');
+    const explanation = explanationInput ? explanationInput.value.trim() : '';
+
+    if (!this.selectedPdfFile) {
+      if (errorAlert && errorMsg) {
+        errorMsg.textContent = 'Please select a technical PDF document to upload before submitting.';
+        errorAlert.classList.remove('d-none');
+        errorAlert.classList.add('d-flex');
+      }
+      return;
+    }
+
+    if (!explanation) {
+      if (errorAlert && errorMsg) {
+        errorMsg.textContent = 'Please provide brief explanation notes explaining how this PDF addresses the engineer question.';
+        errorAlert.classList.remove('d-none');
+        errorAlert.classList.add('d-flex');
+      }
+      if (explanationInput) explanationInput.focus();
+      return;
+    }
+
+    if (errorAlert) {
+      errorAlert.classList.add('d-none');
+      errorAlert.classList.remove('d-flex');
+    }
+
+    // Execute Submission via KnowledgeGapWorkflow Service
+    const updatedReq = KnowledgeGapWorkflow.submitPdf(this.activeRequestId, {
+      fileName: this.selectedPdfFile.name,
+      fileSize: this.selectedPdfFile.size,
+      explanation: explanation
+    });
+
+    // Show Success State
+    const successAlert = document.getElementById('kgrPdfSuccessAlert');
+    const formFields = document.getElementById('kgrPdfFormFields');
+    const btnSubmit = document.getElementById('btnSubmitPdfToAdmin');
+
+    if (successAlert) {
+      successAlert.classList.remove('d-none');
+      successAlert.classList.add('d-flex');
+    }
+    if (formFields) formFields.classList.add('d-none');
+    if (btnSubmit) btnSubmit.classList.add('d-none');
+
+    // Update UI components
+    this.renderTable();
+    this.updateOverviewCards();
+    this.updateBadges();
+
+    showSupervisorToast(`PDF "${this.selectedPdfFile.name}" submitted to Admin for approval.`);
+
+    // Auto-close modal after 2.5 seconds
+    setTimeout(() => {
+      const modalEl = document.getElementById('kgrPdfModal');
+      const modal = bootstrap.Modal.getInstance(modalEl);
+      if (modal) modal.hide();
+    }, 2500);
+  }
+};

@@ -10,6 +10,7 @@
   <!-- Bootstrap Icons via CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/luxury-theme.css">
+  <link rel="stylesheet" href="../assets/css/workflow-components.css">
   <!-- Google Fonts (Inter & JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +55,9 @@
           <span class="unified-status-dot dot-success"></span>
           <span>CNC-500 Feed Online</span>
         </div>
+
+        <!-- Workflow Notification Bell Mount Point -->
+        <div id="engineerWorkflowNotifMount" class="d-inline-flex align-items-center"></div>
 
         <!-- User Profile Pill -->
         <div class="unified-profile-pill">
@@ -320,6 +324,9 @@
                     <button type="button" class="btn btn-sm btn-outline-secondary prompt-chip" data-query="What is the axis homing sensor calibration procedure?">
                       Axis Sensor Calibration
                     </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning prompt-chip" data-query="Conveyor sorting drive motor torque sensor calibration and telemetry baud rate setting.">
+                      <i class="bi bi-exclamation-triangle me-1"></i>Unindexed Gap (Drive Motor)
+                    </button>
                   </div>
                 </div>
 
@@ -458,6 +465,75 @@
   <!-- Bootstrap 5.3 Bundle JS via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Custom JS -->
+  <script src="../assets/js/knowledge-gap-workflow.js"></script>
   <script src="assets/js/script.js"></script>
+
+  <!-- ============================================================
+       MODAL: ENGINEER TECHNICAL MANUAL VIEWER
+       ============================================================ -->
+  <div class="modal fade modal-glass" id="engineerDocViewerModal" tabindex="-1" aria-labelledby="engineerDocViewerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded p-2 bg-primary-subtle text-info">
+              <i class="bi bi-file-earmark-pdf-fill fs-5"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fs-6 fw-bold mb-0 text-white" id="engineerDocViewerModalLabel">Indexed Technical Manual Viewer</h5>
+              <small class="text-muted" id="engineerDocViewerReqId">Verified RAG Document</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <!-- Document Overview Card -->
+          <div class="p-3 rounded mb-3" style="background: rgba(30, 24, 20, 0.85); border: 1px solid var(--lux-panel-border);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-file-earmark-pdf-fill fs-1 text-danger"></i>
+                <div>
+                  <h6 class="fw-bold text-white mb-1" id="engViewerDocTitle">Technical Manual Title</h6>
+                  <div class="text-muted small" id="engViewerDocMeta">
+                    Applicable Unit: <strong>CNC Milling Center</strong> &bull; Revision: <strong>Rev 3.4</strong>
+                  </div>
+                </div>
+              </div>
+              <span class="badge bg-success-subtle text-success border border-success border-opacity-25 px-2 py-1">
+                <i class="bi bi-shield-check me-1"></i> Active Vector Index
+              </span>
+            </div>
+          </div>
+
+          <!-- Content Snippet / SOP Preview -->
+          <div class="mb-3">
+            <label class="form-label text-muted small text-uppercase fw-bold">Manual Section Extract &amp; Calibration Procedure</label>
+            <div class="p-3 rounded border border-secondary border-opacity-25 bg-dark" id="engViewerDocExcerpt">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Associated Knowledge Gap Request Info (if applicable) -->
+          <div class="p-3 rounded border border-info border-opacity-25 bg-dark mb-2" id="engViewerGapInfoBox">
+            <div class="small text-info fw-bold mb-1">
+              <i class="bi bi-info-circle me-1"></i> Knowledge Gap Resolution Audit
+            </div>
+            <p class="mb-0 text-white-50 small" id="engViewerGapText">
+              Sourced by Plant Supervisor &bull; Approved and Published by System Admin.
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-footer d-flex justify-content-between">
+          <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary-glass" id="btnAskAboutManual">
+            <i class="bi bi-chat-left-dots-fill me-1"></i> Query AI About This Manual
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

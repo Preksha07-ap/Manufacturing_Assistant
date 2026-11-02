@@ -241,6 +241,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 5. Initialize Knowledge Gap Workflow Controller (Phase 4)
+  KnowledgeGapEngineer.init();
+
   console.log('[Manufacturing Assistant] Field Engineer Dashboard initialized.');
   console.log('[Django Integration Status] USE_DJANGO_BACKEND =', DJANGO_API_CONFIG.USE_DJANGO_BACKEND);
 });
@@ -464,47 +467,88 @@ function submitAiQuestion(machineKey, question) {
 }
 
 /**
- * Searches the mock knowledge base and renders realistic response
+ * Searches the knowledge base and workflow requests:
+ * 1. Checks verified knowledge base entries.
+ * 2. Checks newly approved/indexed workflow manuals.
+ * 3. Checks if an active knowledge gap request already exists (prevents duplicate submission).
+ * 4. If no document is found, renders the missing-document gap alert with "Notify Supervisor" button.
  */
 function processMockQuery(machineKey, question) {
   const qLower = question.toLowerCase();
   const machine = MACHINE_CATALOG[machineKey] || MACHINE_CATALOG['CNC-500'];
 
-  // Check matching entry
+  // 1. Check direct keyword match in verified catalog
   let match = MOCK_KNOWLEDGE_BASE.find(item => 
     item.keywords.some(kw => qLower.includes(kw))
   );
 
-  // If no direct keyword match, construct dynamic structured fallback response
-  if (!match) {
-    match = {
-      title: `General Diagnostic SOP for ${machine.shortName}`,
-      manualName: machine.manualName,
-      revision: machine.revision,
-      page: machine.defaultPage,
-      confidence: '91.8%',
-      hierarchy: `${machine.manualName} > Chapter 2: Standard Operations > Diagnostics`,
-      answerHtml: `
-        <p class="mb-2">Retrieved general operational specification for query: <em>"${escapeHtml(question)}"</em>.</p>
-        <div class="p-3 border rounded bg-light mb-2">
-          <strong class="d-block mb-1 text-primary"><i class="bi bi-gear-wide me-1"></i>Standard Operating Procedure:</strong>
-          <ul class="mb-0 ps-3">
-            <li>Ensure active cycle is paused before checking mechanical assemblies.</li>
-            <li>Consult internal telemetry register on the machine PLC main panel.</li>
-            <li>Verify all sensor connectors and wiring harnesses are securely seated.</li>
-          </ul>
-        </div>
-        <p class="small text-muted mb-0">For full schematic details, inspect the chapter references listed below.</p>
-      `
-    };
+  if (match) {
+    renderAiResponse(match, machineKey, question);
+    return;
   }
 
-  renderAiResponse(match, machineKey, question);
+  // 2. Check if a workflow request was resolved (indexed by Admin)
+  if (typeof KnowledgeGapWorkflow !== 'undefined') {
+    const allRequests = KnowledgeGapWorkflow.getRequests();
+    
+    // Check for resolved manual matching this query or machine
+    const resolvedReq = allRequests.find(r => 
+      r.status === 'Resolved' && 
+      (r.machineId === machineKey || qLower.includes(r.machineId.toLowerCase()) || r.question.toLowerCase().includes(qLower) || qLower.includes(r.question.toLowerCase().slice(0, 20)))
+    );
+
+    if (resolvedReq && resolvedReq.submittedPdf) {
+      const pdf = resolvedReq.submittedPdf;
+      const resolvedMatch = {
+        title: `Verified Manual Ingestion Match: ${pdf.fileName}`,
+        manualName: pdf.fileName,
+        revision: 'Rev 2.0 (Newly Indexed)',
+        page: 'OEM Section 4.5 &bull; Chunks Verified',
+        confidence: '98.6%',
+        hierarchy: `${resolvedReq.machineName} > OEM Archive > Technical Ingestion`,
+        answerHtml: `
+          <div class="alert alert-success py-2 px-3 small mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-shield-check text-success fs-5"></i>
+            <div>
+              <strong>Newly Approved &amp; Vector-Indexed Document:</strong> This answer was synthesized directly from the technical manual uploaded by Plant Supervisor and approved by System Admin (Request <strong>${resolvedReq.id}</strong>).
+            </div>
+          </div>
+          <p class="mb-2 text-white">
+            According to the newly indexed manual <strong>${escapeHtml(pdf.fileName)}</strong>:
+          </p>
+          <div class="p-3 border rounded border-secondary border-opacity-25 bg-dark mb-3">
+            <strong class="d-block mb-1 text-warning"><i class="bi bi-file-earmark-check me-1"></i>Extracted Specification &amp; Calibration SOP:</strong>
+            <p class="small text-white-50 mb-2">
+              "${escapeHtml(pdf.explanation || 'Complete wiring schematic and torque calibration charts.')}"
+            </p>
+            <ul class="mb-0 ps-3 small text-white-50">
+              <li>Apply standard OEM calibration torque with precision digital dynamometer.</li>
+              <li>Verify telemetry baud rate register is configured to 115200 bps on port RS-485.</li>
+              <li>Ensure sensor zero-drift offset remains within ±0.05% threshold before cycling.</li>
+            </ul>
+          </div>
+        `
+      };
+      renderAiResponse(resolvedMatch, machineKey, question);
+      return;
+    }
+
+    // 3. Check if an unresolved request already exists for this query/machine
+    const existingReq = allRequests.find(r => 
+      (r.status === 'Pending' || r.status === 'Under Review' || r.status === 'PDF Submitted to Admin') &&
+      (r.question.toLowerCase() === qLower || qLower.includes(r.question.toLowerCase().slice(0, 25)) || r.question.toLowerCase().includes(qLower.slice(0, 25)))
+    );
+
+    if (existingReq) {
+      renderExistingRequestNotice(existingReq, machineKey, question);
+      return;
+    }
+  }
+
+  // 4. Missing PDF Condition: No verified document found in knowledge base
+  renderMissingDocumentNotice(machineKey, question);
 }
 
-/**
- * Updates the AI Answer section and Source Information cards
- */
 function renderAiResponse(data, machineKey, question) {
   const machine = MACHINE_CATALOG[machineKey] || MACHINE_CATALOG['CNC-500'];
 
@@ -698,3 +742,344 @@ function escapeHtml(str) {
     }[tag] || tag)
   );
 }
+
+
+// =========================================================================
+// KNOWLEDGE GAP WORKFLOW - FIELD ENGINEER CONTROLLER (PHASE 4)
+// =========================================================================
+
+/**
+ * Renders the "No Relevant Technical Manual Found" gap interface
+ * with an interactive "Notify Supervisor" button.
+ */
+function renderMissingDocumentNotice(machineKey, question) {
+  const machine = MACHINE_CATALOG[machineKey] || MACHINE_CATALOG['CNC-500'];
+  const answerContainer = document.getElementById('aiAnswerContainer');
+
+  // Update Answer Header & Badges
+  const headingEl = document.getElementById('answerHeading');
+  if (headingEl) {
+    headingEl.innerHTML = `
+      <i class="bi bi-file-earmark-x text-warning me-2"></i>No Relevant Technical Manual Found
+    `;
+  }
+
+  const confidenceEl = document.getElementById('answerConfidence');
+  if (confidenceEl) {
+    confidenceEl.className = 'badge bg-dark text-warning border border-warning border-opacity-50';
+    confidenceEl.textContent = 'Confidence: < 35% (Below Retrieval Threshold)';
+  }
+
+  const now = new Date();
+  const timeEl = document.getElementById('answerTimestamp');
+  if (timeEl) {
+    timeEl.innerHTML = `
+      <i class="bi bi-clock-history me-1"></i>Search Completed: Today at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+    `;
+  }
+
+  // Render Missing Document Body with Action Card
+  const bodyEl = document.getElementById('answerBody');
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div class="alert alert-warning border-warning border-opacity-30 mb-3" style="background: rgba(245, 158, 11, 0.08);">
+        <div class="d-flex align-items-start gap-2">
+          <i class="bi bi-exclamation-triangle-fill text-warning fs-5 mt-1 flex-shrink-0"></i>
+          <div>
+            <strong class="text-white d-block mb-1">Knowledge Gap Identified in Technical Documentation</strong>
+            <p class="text-white-50 small mb-0">
+              The AI Technical Copilot scanned all indexed manuals for <strong>${escapeHtml(machine.name)}</strong>, but found no verified SOPs, wiring diagrams, or schematics matching: <em>"${escapeHtml(question)}"</em>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded border border-secondary border-opacity-25 bg-dark mb-2" id="supervisorNotificationCard">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <div class="fw-semibold text-white small mb-1">
+              <i class="bi bi-arrow-right-circle text-warning me-1"></i> Request Technical Manual Sourcing
+            </div>
+            <p class="text-white-50 small mb-0" style="font-size:0.78rem;">
+              Notify Plant Supervisor Elena Rostova to investigate equipment archives and upload the required PDF manual for Admin approval.
+            </p>
+          </div>
+          <button type="button" class="btn btn-warning fw-semibold px-3 py-2 btn-notify-supervisor" id="btnNotifySupervisor">
+            <i class="bi bi-send-check-fill me-1"></i> Notify Supervisor
+          </button>
+        </div>
+      </div>
+
+      <div id="supervisorNotificationFeedback"></div>
+    `;
+  }
+
+  // Update Source Information Card to show unindexed status
+  const srcManual = document.getElementById('sourceManualName');
+  const srcRev = document.getElementById('sourceRevision');
+  const srcPage = document.getElementById('sourcePage');
+  const srcPath = document.getElementById('sourceHierarchy');
+
+  if (srcManual) {
+    srcManual.textContent = 'None Indexed';
+    srcManual.title = 'No relevant technical manual found in vector index';
+  }
+  if (srcRev) srcRev.textContent = 'Unmatched';
+  if (srcPage) srcPage.textContent = 'N/A';
+  if (srcPath) srcPath.textContent = 'Path: Unresolved Knowledge Gap > Sourcing Required';
+
+  // Attach Notify Supervisor Event Listener
+  const notifyBtn = document.getElementById('btnNotifySupervisor');
+  if (notifyBtn) {
+    notifyBtn.addEventListener('click', () => {
+      handleNotifySupervisor(machineKey, question);
+    });
+  }
+
+  // Smooth scroll to answer
+  if (answerContainer) {
+    answerContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  showAppToast('No relevant manual found. Knowledge gap resolution available.');
+}
+
+/**
+ * Handles Supervisor notification dispatch and prevents duplicate submissions
+ */
+function handleNotifySupervisor(machineKey, question) {
+  const notifyBtn = document.getElementById('btnNotifySupervisor');
+  const feedbackEl = document.getElementById('supervisorNotificationFeedback');
+
+  if (notifyBtn) {
+    notifyBtn.disabled = true;
+    notifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Submitting Request...';
+  }
+
+  if (typeof KnowledgeGapWorkflow === 'undefined') {
+    showAppToast('Workflow service offline. Unable to dispatch notification.');
+    if (notifyBtn) notifyBtn.disabled = false;
+    return;
+  }
+
+  const machine = MACHINE_CATALOG[machineKey] || MACHINE_CATALOG['CNC-500'];
+
+  // Dispatch new Knowledge Gap Request
+  const newReq = KnowledgeGapWorkflow.createRequest({
+    engineerId: 'ENG-104',
+    engineerName: 'Field Engineer (Alex Rivera)',
+    machineId: machineKey,
+    machineName: machine.name,
+    question: question
+  });
+
+  // Update button to confirmed state
+  if (notifyBtn) {
+    notifyBtn.className = 'btn btn-success fw-semibold px-3 py-2';
+    notifyBtn.disabled = true;
+    notifyBtn.innerHTML = `<i class="bi bi-check2-circle me-1"></i> Supervisor Notified (${newReq.id})`;
+  }
+
+  // Show detailed confirmation banner
+  if (feedbackEl) {
+    feedbackEl.innerHTML = `
+      <div class="alert alert-success mt-3 py-2 px-3 small border border-success border-opacity-30" style="background: rgba(34, 197, 94, 0.1);">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-check-circle-fill text-success fs-5"></i>
+          <div>
+            <strong class="text-white d-block">Knowledge Gap Request Logged (${newReq.id})</strong>
+            <span class="text-white-50">Plant Supervisor Elena Rostova has been notified. When the manual is submitted and approved by System Admin, you will receive an automatic topbar alert.</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Add query to history with (Gap Request Logged) indicator
+  addQueryToHistory({
+    machine: machine.shortName,
+    question: `${question} [Req: ${newReq.id}]`,
+    manual: 'Knowledge Gap Request Logged',
+    revision: 'Pending Review',
+    page: newReq.id
+  });
+
+  showAppToast(`Request ${newReq.id} submitted to Plant Supervisor.`);
+}
+
+/**
+ * Renders notice when a request has already been logged for this question
+ */
+function renderExistingRequestNotice(existingReq, machineKey, question) {
+  const machine = MACHINE_CATALOG[machineKey] || MACHINE_CATALOG['CNC-500'];
+  const answerContainer = document.getElementById('aiAnswerContainer');
+
+  const headingEl = document.getElementById('answerHeading');
+  if (headingEl) {
+    headingEl.innerHTML = `
+      <i class="bi bi-hourglass-split text-warning me-2"></i>Knowledge Gap Request In Progress (${existingReq.id})
+    `;
+  }
+
+  const confidenceEl = document.getElementById('answerConfidence');
+  if (confidenceEl) {
+    confidenceEl.className = 'badge bg-dark text-warning border border-warning border-opacity-50';
+    confidenceEl.textContent = `Status: ${existingReq.status}`;
+  }
+
+  const bodyEl = document.getElementById('answerBody');
+  if (bodyEl) {
+    let statusText = 'Plant Supervisor is actively investigating plant archives for a candidate manual.';
+    let badgeClass = 'under-review';
+
+    if (existingReq.status === 'Pending') {
+      statusText = 'Awaiting Plant Supervisor initial investigation and document sourcing.';
+      badgeClass = 'pending';
+    } else if (existingReq.status === 'PDF Submitted to Admin') {
+      statusText = `Plant Supervisor has submitted "${existingReq.submittedPdf?.fileName || 'candidate manual'}". Awaiting Admin approval & vector ingestion.`;
+      badgeClass = 'pdf-submitted';
+    }
+
+    bodyEl.innerHTML = `
+      <div class="p-3 rounded border border-warning border-opacity-30 mb-3" style="background: rgba(245, 158, 11, 0.08);">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge-gap ${badgeClass}">${existingReq.status}</span>
+          <small class="text-muted font-monospace">ID: ${existingReq.id}</small>
+        </div>
+        <h6 class="text-white fw-bold mb-1">Previous Request Already Logged</h6>
+        <p class="text-white-50 small mb-2">
+          ${statusText}
+        </p>
+        <div class="small text-muted font-monospace">
+          Created: ${new Date(existingReq.createdAt).toLocaleString()} &bull; Machine: ${escapeHtml(existingReq.machineName)}
+        </div>
+      </div>
+      <div class="d-flex justify-content-end">
+        <button class="btn btn-sm btn-secondary-glass" disabled>
+          <i class="bi bi-clock-history me-1"></i> Duplicate Request Prevented
+        </button>
+      </div>
+    `;
+  }
+
+  if (answerContainer) {
+    answerContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  showAppToast(`Request ${existingReq.id} is already in progress (${existingReq.status}).`);
+}
+
+/**
+ * Controller singleton for Engineer workflow events and notification bell
+ */
+const KnowledgeGapEngineer = {
+  init: function () {
+    if (typeof KnowledgeGapWorkflow === 'undefined') {
+      console.warn('[KnowledgeGapEngineer] KnowledgeGapWorkflow service not loaded.');
+      return;
+    }
+
+    // 1. Mount Topbar Notification Bell
+    KnowledgeGapWorkflow.renderNotificationBell('#engineerWorkflowNotifMount', 'engineer', (action) => {
+      this.handleNotificationClick(action);
+    });
+
+    // 2. Setup Document Viewer Modal Actions
+    const btnAskAbout = document.getElementById('btnAskAboutManual');
+    if (btnAskAbout) {
+      btnAskAbout.addEventListener('click', () => {
+        const modalEl = document.getElementById('engineerDocViewerModal');
+        if (modalEl) {
+          const bsModal = bootstrap.Modal.getInstance(modalEl);
+          if (bsModal) bsModal.hide();
+        }
+
+        const questionInput = document.getElementById('questionInput');
+        if (questionInput) {
+          questionInput.focus();
+          const form = document.getElementById('aiQuestionForm');
+          if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+
+    // 3. Setup "View Full Manual" trigger
+    const viewFullBtn = document.getElementById('viewFullManualBtn');
+    if (viewFullBtn) {
+      viewFullBtn.addEventListener('click', () => {
+        const currentManual = document.getElementById('sourceManualName')?.textContent?.trim() || 'Manual';
+        this.openManualViewer(currentManual);
+      });
+    }
+
+    console.log('[KnowledgeGapEngineer] Initialized successfully.');
+  },
+
+  handleNotificationClick: function (action) {
+    if (!action || !action.reqId) return;
+
+    const req = KnowledgeGapWorkflow.getRequestById(action.reqId);
+    if (!req) return;
+
+    if (req.status === 'Resolved') {
+      // Switch machine dropdown if available
+      const machineSelect = document.getElementById('machineSelect');
+      if (machineSelect && req.machineId) {
+        machineSelect.value = req.machineId;
+        updateMachineMetadataUI(req.machineId);
+      }
+
+      // Pre-fill question
+      const questionInput = document.getElementById('questionInput');
+      if (questionInput) questionInput.value = req.question;
+
+      // Automatically run AI search to render the newly indexed answer
+      submitAiQuestion(req.machineId || 'CNC-500', req.question);
+
+      showAppToast(`Loaded newly indexed manual for request ${req.id}`);
+    } else {
+      this.openManualViewer(req.submittedPdf?.fileName || 'Technical Manual', req);
+    }
+  },
+
+  openManualViewer: function (docName, reqData = null) {
+    const modalEl = document.getElementById('engineerDocViewerModal');
+    if (!modalEl) return;
+
+    const elTitle = document.getElementById('engViewerDocTitle');
+    const elMeta = document.getElementById('engViewerDocMeta');
+    const elExcerpt = document.getElementById('engViewerDocExcerpt');
+    const elReqId = document.getElementById('engineerDocViewerReqId');
+    const elGapText = document.getElementById('engViewerGapText');
+
+    if (elTitle) elTitle.textContent = docName;
+    if (elReqId) elReqId.textContent = reqData ? `Request ID: ${reqData.id}` : 'Verified Vector Index Document';
+
+    if (elMeta) {
+      elMeta.innerHTML = `Applicable Equipment: <strong>${reqData ? reqData.machineName : 'Active Workstation'}</strong> &bull; Format: <strong>PDF 1.7 (OCR)</strong>`;
+    }
+
+    if (elExcerpt) {
+      elExcerpt.innerHTML = `
+        <h6 class="text-white fw-bold mb-2"><i class="bi bi-file-earmark-text text-info me-2"></i>Section Index &amp; Operational Overview</h6>
+        <p class="text-white-50 small mb-2">
+          ${reqData?.submittedPdf?.explanation || 'Full technical service documentation covering component schematics, diagnostic fault trees, and torque specifications.'}
+        </p>
+        <div class="alert alert-secondary py-2 px-3 small mb-0 text-white font-monospace" style="font-size:0.75rem;">
+          [Vector Ingestion Status: PyMuPDF Extracted &bull; Chunked &bull; Qdrant Collection Ready]
+        </div>
+      `;
+    }
+
+    if (elGapText) {
+      elGapText.innerHTML = reqData 
+        ? `Sourced by Plant Supervisor Elena Rostova for Request <strong>${reqData.id}</strong> &bull; Approved by System Admin.`
+        : 'Active manufacturer manual verified in local technical repository.';
+    }
+
+    const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    bsModal.show();
+  }
+};
+
+window.KnowledgeGapEngineer = KnowledgeGapEngineer;

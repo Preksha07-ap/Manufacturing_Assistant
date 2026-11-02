@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initKnowledgeBaseSearch();
     initSettingsStatus();
     initLogout();
+    KnowledgeGapAdmin.init();
 });
 
 /**
@@ -496,3 +497,353 @@ function initLogout() {
         });
     });
 }
+
+
+/**
+ * ============================================================
+ * KNOWLEDGE GAP WORKFLOW - ADMIN CONTROLLER (PHASE 3)
+ * Manages Supervisor PDF submission governance, review modal,
+ * simulated ingestion pipeline, and audit logging.
+ * ============================================================
+ */
+const KnowledgeGapAdmin = {
+    activeRequestId: null,
+
+    init: function () {
+        if (typeof KnowledgeGapWorkflow === 'undefined') {
+            console.warn('[KnowledgeGapAdmin] KnowledgeGapWorkflow service not loaded.');
+            return;
+        }
+
+        // 1. Mount Topbar Notification Bell
+        KnowledgeGapWorkflow.renderNotificationBell('#adminWorkflowNotifMount', 'admin', (action) => {
+            const section = document.getElementById('admin-pdf-approval-section');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
+            if (action && action.reqId) {
+                this.openReviewModal(action.reqId);
+            }
+        });
+
+        // 2. Render Table and KPI Counters
+        this.renderTable();
+        this.updateStats();
+
+        // 3. Setup Modal Actions (Approve, Reject, Cancel, Confirm Rejection)
+        this.setupModalEvents();
+
+        console.log('[KnowledgeGapAdmin] Initialized successfully.');
+    },
+
+    updateStats: function () {
+        if (typeof KnowledgeGapWorkflow === 'undefined') return;
+        const requests = KnowledgeGapWorkflow.getRequests();
+        const pendingApprovals = requests.filter(r => r.status === 'PDF Submitted to Admin').length;
+        const resolvedRequests = requests.filter(r => r.status === 'Resolved').length;
+
+        const statPending = document.getElementById('stat-pending-approvals');
+        const badgePending = document.getElementById('adminPendingApprovalsBadge');
+        const statIndexed = document.getElementById('stat-indexed-manuals');
+        const statTotal = document.getElementById('stat-total-manuals');
+
+        if (statPending) statPending.textContent = pendingApprovals;
+        if (badgePending) {
+            badgePending.textContent = `${pendingApprovals} Pending`;
+            if (pendingApprovals === 0) {
+                badgePending.className = 'badge bg-secondary text-white ms-2';
+            } else {
+                badgePending.className = 'badge bg-warning text-dark ms-2';
+            }
+        }
+        if (statIndexed) statIndexed.textContent = 65 + resolvedRequests;
+        if (statTotal) statTotal.textContent = 68 + resolvedRequests;
+    },
+
+    renderTable: function () {
+        const tbody = document.getElementById('adminPdfApprovalsTableBody');
+        if (!tbody || typeof KnowledgeGapWorkflow === 'undefined') return;
+
+        // Retrieve requests from Workflow engine
+        const requests = KnowledgeGapWorkflow.getRequests();
+
+        // Include requests that have reached PDF submission or resolved/under review with submitted PDF
+        const relevantRequests = requests.filter(r => r.submittedPdf || r.status === 'PDF Submitted to Admin');
+
+        if (relevantRequests.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-3 d-block mb-2 text-secondary"></i>
+                        No PDF approval requests currently awaiting review.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = relevantRequests.map(req => {
+            const pdf = req.submittedPdf || { fileName: 'Technical-Document.pdf', fileSize: 3000000 };
+            const fileSizeStr = pdf.fileSize ? (pdf.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : '3.2 MB';
+            const dateStr = pdf.submittedAt 
+                ? new Date(pdf.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + new Date(pdf.submittedAt).toLocaleDateString()
+                : 'Today';
+
+            let statusBadge = '';
+            let actionBtn = '';
+
+            if (req.status === 'PDF Submitted to Admin') {
+                statusBadge = '<span class="badge-gap pdf-submitted"><i class="bi bi-clock-history me-1"></i>Pending Review</span>';
+                actionBtn = `<button type="button" class="btn btn-sm btn-primary-glass" onclick="KnowledgeGapAdmin.openReviewModal('${req.id}')">
+                    <i class="bi bi-check2-circle me-1"></i> Review &amp; Ingest
+                </button>`;
+            } else if (req.status === 'Resolved') {
+                statusBadge = '<span class="badge-gap resolved"><i class="bi bi-check-circle-fill me-1"></i>Successfully Indexed</span>';
+                actionBtn = `<button type="button" class="btn btn-sm btn-secondary-glass" onclick="KnowledgeGapAdmin.openReviewModal('${req.id}')">
+                    <i class="bi bi-eye me-1"></i> View Record
+                </button>`;
+            } else if (req.status === 'Under Review') {
+                statusBadge = '<span class="badge-gap under-review"><i class="bi bi-arrow-repeat me-1"></i>Returned / Revision</span>';
+                actionBtn = `<button type="button" class="btn btn-sm btn-secondary-glass" onclick="KnowledgeGapAdmin.openReviewModal('${req.id}')">
+                    <i class="bi bi-pencil-square me-1"></i> Review History
+                </button>`;
+            } else {
+                statusBadge = `<span class="badge bg-secondary text-white">${req.status}</span>`;
+                actionBtn = `<button type="button" class="btn btn-sm btn-secondary-glass" onclick="KnowledgeGapAdmin.openReviewModal('${req.id}')">
+                    <i class="bi bi-eye me-1"></i> View
+                </button>`;
+            }
+
+            return `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i>
+                            <div>
+                                <span class="fw-bold text-white d-block">${pdf.fileName}</span>
+                                <small class="text-muted">${req.machineName} &bull; <span class="text-warning">${fileSizeStr}</span></small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-white small fw-semibold">Plant Supervisor</div>
+                        <small class="text-muted">Elena Rostova</small>
+                    </td>
+                    <td>
+                        <div class="text-truncate text-white-50 small" style="max-width: 260px;" title="${req.question}">
+                            "${req.question}"
+                        </div>
+                        <small class="text-muted" style="font-size:0.7rem;">Req ID: ${req.id} &bull; ${req.engineerName}</small>
+                    </td>
+                    <td>
+                        <span class="text-white small">${dateStr}</span>
+                    </td>
+                    <td>
+                        ${statusBadge}
+                    </td>
+                    <td class="text-end pe-3">
+                        ${actionBtn}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    },
+
+    openReviewModal: function (requestId) {
+        if (typeof KnowledgeGapWorkflow === 'undefined') return;
+        const req = KnowledgeGapWorkflow.getRequestById(requestId);
+        if (!req) return;
+
+        this.activeRequestId = requestId;
+
+        const modalEl = document.getElementById('adminPdfReviewModal');
+        if (!modalEl) return;
+
+        // Reset UI states
+        const trackerBox = document.getElementById('adminIndexingTrackerBox');
+        if (trackerBox) trackerBox.classList.add('d-none');
+
+        const rejectionBox = document.getElementById('adminRejectionBox');
+        if (rejectionBox) rejectionBox.classList.add('d-none');
+
+        const rejectionInput = document.getElementById('adminRejectionReasonInput');
+        if (rejectionInput) rejectionInput.value = '';
+
+        const decisionBtns = document.getElementById('adminDecisionButtons');
+        if (decisionBtns) decisionBtns.classList.remove('d-none');
+
+        const btnApprove = document.getElementById('btnAdminApprovePdf');
+        const btnReject = document.getElementById('btnAdminRejectPdf');
+        if (btnApprove) btnApprove.disabled = false;
+        if (btnReject) btnReject.disabled = false;
+
+        // Populate Request & PDF Metadata
+        const elReqId = document.getElementById('adminModalRequestId');
+        if (elReqId) elReqId.textContent = `Request ID: ${req.id}`;
+
+        const pdf = req.submittedPdf || { fileName: 'Technical-Document.pdf', fileSize: 3250000, explanation: req.supervisorNotes };
+        const fileSizeStr = pdf.fileSize ? (pdf.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : '3.25 MB';
+
+        const elPdfName = document.getElementById('adminReviewPdfName');
+        if (elPdfName) elPdfName.textContent = pdf.fileName;
+
+        const elPdfMeta = document.getElementById('adminReviewPdfMeta');
+        if (elPdfMeta) elPdfMeta.innerHTML = `Size: ${fileSizeStr} &bull; Submitted by: <strong class="text-white">Supervisor Elena Rostova</strong>`;
+
+        const elReviewDate = document.getElementById('adminReviewDate');
+        if (elReviewDate) elReviewDate.textContent = pdf.submittedAt ? new Date(pdf.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Today';
+
+        const elStatusBadge = document.getElementById('adminReviewStatusBadge');
+        if (elStatusBadge) {
+            if (req.status === 'Resolved') {
+                elStatusBadge.className = 'badge-gap resolved';
+                elStatusBadge.textContent = 'Successfully Indexed';
+                if (btnApprove) btnApprove.disabled = true;
+                if (btnReject) btnReject.disabled = true;
+            } else if (req.status === 'Under Review') {
+                elStatusBadge.className = 'badge-gap under-review';
+                elStatusBadge.textContent = 'Returned for Revision';
+            } else {
+                elStatusBadge.className = 'badge-gap pdf-submitted';
+                elStatusBadge.textContent = 'PDF Submitted to Admin';
+            }
+        }
+
+        const elEngInfo = document.getElementById('adminReviewEngineerInfo');
+        if (elEngInfo) elEngInfo.innerHTML = `Engineer: <span class="text-white">${req.engineerName} (${req.engineerId})</span> &bull; Machine: <span class="text-white">${req.machineName} (${req.machineId})</span>`;
+
+        const elQuestion = document.getElementById('adminReviewQuestionText');
+        if (elQuestion) elQuestion.textContent = `"${req.question}"`;
+
+        const elExpl = document.getElementById('adminReviewExplanationText');
+        if (elExpl) elExpl.textContent = pdf.explanation || req.supervisorNotes || 'OEM manual provided by Plant Supervisor.';
+
+        // Show Modal
+        const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        bsModal.show();
+    },
+
+    setupModalEvents: function () {
+        const btnApprove = document.getElementById('btnAdminApprovePdf');
+        const btnReject = document.getElementById('btnAdminRejectPdf');
+        const btnCancelRejection = document.getElementById('btnCancelRejection');
+        const btnConfirmRejection = document.getElementById('btnConfirmRejection');
+        const rejectionBox = document.getElementById('adminRejectionBox');
+        const rejectionInput = document.getElementById('adminRejectionReasonInput');
+
+        if (btnApprove) {
+            btnApprove.addEventListener('click', () => {
+                if (!this.activeRequestId) return;
+                this.handleApproval(this.activeRequestId);
+            });
+        }
+
+        if (btnReject && rejectionBox) {
+            btnReject.addEventListener('click', () => {
+                rejectionBox.classList.remove('d-none');
+                rejectionInput?.focus();
+            });
+        }
+
+        if (btnCancelRejection && rejectionBox) {
+            btnCancelRejection.addEventListener('click', () => {
+                rejectionBox.classList.add('d-none');
+                if (rejectionInput) rejectionInput.value = '';
+            });
+        }
+
+        if (btnConfirmRejection) {
+            btnConfirmRejection.addEventListener('click', () => {
+                const reason = rejectionInput?.value?.trim() || '';
+                if (!reason) {
+                    alert('Please provide a specific rejection reason for compliance auditing.');
+                    rejectionInput?.focus();
+                    return;
+                }
+                this.handleRejection(this.activeRequestId, reason);
+            });
+        }
+    },
+
+    handleApproval: function (requestId) {
+        const trackerBox = document.getElementById('adminIndexingTrackerBox');
+        const statusText = document.getElementById('adminPipelineStatusText');
+        const btnApprove = document.getElementById('btnAdminApprovePdf');
+        const btnReject = document.getElementById('btnAdminRejectPdf');
+
+        if (btnApprove) btnApprove.disabled = true;
+        if (btnReject) btnReject.disabled = true;
+
+        if (trackerBox) trackerBox.classList.remove('d-none');
+
+        const nodeApproved = document.getElementById('pipeNodeApproved');
+        const nodeProcessing = document.getElementById('pipeNodeProcessing');
+        const nodeIndexing = document.getElementById('pipeNodeIndexing');
+        const nodePublished = document.getElementById('pipeNodePublished');
+
+        [nodeApproved, nodeProcessing, nodeIndexing, nodePublished].forEach(n => {
+            if (n) n.classList.remove('completed', 'active');
+        });
+
+        KnowledgeGapWorkflow.reviewPdf(requestId, {
+            decision: 'Approved',
+            onPipelineProgress: (step, isComplete) => {
+                if (step === 'Approved') {
+                    if (nodeApproved) nodeApproved.classList.add('completed');
+                    if (nodeProcessing) nodeProcessing.classList.add('active');
+                    if (statusText) statusText.textContent = 'Step 1/3: Parsing PDF via PyMuPDF...';
+                } else if (step === 'Processing') {
+                    if (nodeProcessing) {
+                        nodeProcessing.classList.remove('active');
+                        nodeProcessing.classList.add('completed');
+                    }
+                    if (nodeIndexing) nodeIndexing.classList.add('active');
+                    if (statusText) statusText.textContent = 'Step 2/3: Generating embeddings & chunk vectors...';
+                } else if (step === 'Indexing') {
+                    if (nodeIndexing) {
+                        nodeIndexing.classList.remove('active');
+                        nodeIndexing.classList.add('completed');
+                    }
+                    if (nodePublished) nodePublished.classList.add('active');
+                    if (statusText) statusText.textContent = 'Step 3/3: Indexing Qdrant collection payloads...';
+                } else if (step === 'Successfully Indexed') {
+                    if (nodePublished) {
+                        nodePublished.classList.remove('active');
+                        nodePublished.classList.add('completed');
+                    }
+                    if (statusText) {
+                        statusText.className = 'badge bg-success text-white';
+                        statusText.textContent = 'Successfully Indexed & Published!';
+                    }
+
+                    const elStatusBadge = document.getElementById('adminReviewStatusBadge');
+                    if (elStatusBadge) {
+                        elStatusBadge.className = 'badge-gap resolved';
+                        elStatusBadge.textContent = 'Successfully Indexed';
+                    }
+
+                    this.renderTable();
+                    this.updateStats();
+                    KnowledgeGapWorkflow.updateNotificationBadge('admin');
+                }
+            }
+        });
+    },
+
+    handleRejection: function (requestId, reason) {
+        KnowledgeGapWorkflow.reviewPdf(requestId, {
+            decision: 'Rejected',
+            rejectionReason: reason
+        });
+
+        const modalEl = document.getElementById('adminPdfReviewModal');
+        if (modalEl) {
+            const bsModal = bootstrap.Modal.getInstance(modalEl);
+            if (bsModal) bsModal.hide();
+        }
+
+        this.renderTable();
+        this.updateStats();
+        KnowledgeGapWorkflow.updateNotificationBadge('admin');
+    }
+};
+
+window.KnowledgeGapAdmin = KnowledgeGapAdmin;
