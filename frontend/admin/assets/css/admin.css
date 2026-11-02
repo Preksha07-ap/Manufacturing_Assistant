@@ -478,3 +478,41 @@ table td,
 .table td {
     color: #F0E7DD !important;
 }
+
+/* ============================================================
+   RESPONSIVE SPACING & PADDING ADJUSTMENTS (CSS-ONLY)
+   ============================================================ */
+@media (max-width: 768px) {
+    .glass-panel {
+        padding: 1.25rem 1.1rem !important;
+        border-radius: 14px !important;
+    }
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .upload-dropzone {
+        padding: 1.75rem 1rem !important;
+    }
+    .pipeline-step-card {
+        padding: 0.95rem !important;
+        gap: 0.75rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .glass-panel {
+        padding: 1rem 0.85rem !important;
+        border-radius: 12px !important;
+    }
+    .btn-primary-glass,
+    .btn-secondary-glass {
+        padding: 0.5rem 0.95rem !important;
+        font-size: 0.84rem !important;
+    }
+    .table-glass thead th,
+    .table-glass tbody td {
+        padding: 0.75rem 0.85rem !important;
+    }
+}

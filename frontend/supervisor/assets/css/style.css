@@ -370,3 +370,75 @@ body.industrial-theme {
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px var(--lux-gold-glow) !important;
     color: var(--lux-text-cream) !important;
 }
+
+/* ============================================================
+   RESPONSIVE SPACING, TABS & OVERFLOW ADJUSTMENTS (CSS-ONLY)
+   ============================================================ */
+@media (max-width: 992px) {
+    /* Smooth swipeable tabs on tablet/mobile without jagged line breaks */
+    #supervisorTabs {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: thin !important;
+        padding-bottom: 3px !important;
+        margin-left: 0.5rem !important;
+        margin-right: 0.5rem !important;
+        gap: 0.25rem !important;
+    }
+    #supervisorTabs .nav-item {
+        flex: 0 0 auto !important;
+    }
+    #supervisorTabs .nav-link {
+        white-space: nowrap !important;
+        padding: 0.65rem 0.95rem !important;
+        font-size: 0.82rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .supervisor-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+    .supervisor-page-header > div:last-child {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .incident-item-card {
+        padding: 0.95rem 1rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid.py-3.px-3 {
+        padding: 0.85rem 0.65rem 2.5rem 0.65rem !important;
+    }
+    .supervisor-title-group {
+        padding-left: 10px;
+        border-left-width: 3px;
+    }
+    .supervisor-page-title {
+        font-size: 1.35rem;
+    }
+    .supervisor-page-subtitle {
+        font-size: 0.82rem;
+    }
+    .stat-card .card-body {
+        padding: 0.95rem 1rem !important;
+    }
+    .incident-item-card {
+        padding: 0.85rem !important;
+        border-radius: 10px !important;
+    }
+    .incident-item-card .d-flex {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+}
