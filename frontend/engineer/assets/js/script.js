@@ -157,8 +157,10 @@ const MOCK_KNOWLEDGE_BASE = [
   }
 ];
 
-// In-Memory Query History
-let queryHistory = [
+// Query History Data with localStorage persistence across page routes
+const STORAGE_KEY = 'mma_query_history';
+
+const DEFAULT_QUERY_HISTORY = [
   {
     id: 1,
     timestamp: '12:15 PM',
@@ -188,6 +190,28 @@ let queryHistory = [
   }
 ];
 
+function loadQueryHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return JSON.parse(raw);
+    }
+  } catch (e) {
+    console.warn('[Query History] Failed to parse localStorage history:', e);
+  }
+  return [...DEFAULT_QUERY_HISTORY];
+}
+
+function persistQueryHistory() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(queryHistory));
+  } catch (e) {
+    console.warn('[Query History] Failed to save history to localStorage:', e);
+  }
+}
+
+let queryHistory = loadQueryHistory();
+
 // =========================================================================
 // INITIALIZATION ON DOM READY
 // =========================================================================
@@ -201,9 +225,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Render Initial History Table
   renderQueryHistoryTable();
 
-  // 3. Sync initial machine metadata with KPI cards
-  const initialMachineKey = document.getElementById('machineSelect').value;
+  // 3. Sync initial machine metadata with KPI cards (if machineSelect present or default)
+  const machineSelect = document.getElementById('machineSelect');
+  const initialMachineKey = machineSelect ? machineSelect.value : 'CNC-500';
   updateMachineMetadataUI(initialMachineKey);
+
+  // 4. Handle pre-filled query param if redirected from Query History page
+  const urlParams = new URLSearchParams(window.location.search);
+  const reaskQuery = urlParams.get('q');
+  if (reaskQuery) {
+    const qInput = document.getElementById('questionInput');
+    if (qInput) {
+      qInput.value = reaskQuery;
+      qInput.focus();
+    }
+  }
 
   console.log('[Manufacturing Assistant] Field Engineer Dashboard initialized.');
   console.log('[Django Integration Status] USE_DJANGO_BACKEND =', DJANGO_API_CONFIG.USE_DJANGO_BACKEND);
@@ -552,6 +588,7 @@ function addQueryToHistory(entry) {
   };
 
   queryHistory.unshift(newRecord);
+  persistQueryHistory();
   renderQueryHistoryTable();
 
   // DJANGO REST API INTEGRATION POINT: POST /api/queries/history/
@@ -609,6 +646,7 @@ function renderQueryHistoryTable() {
 
 function handleClearHistory() {
   queryHistory = [];
+  persistQueryHistory();
   renderQueryHistoryTable();
   showAppToast('Query history cleared.');
 
@@ -630,6 +668,8 @@ window.reRunQuery = function(questionText) {
     if (form) {
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  } else {
+    window.location.href = `index.html?q=${encodeURIComponent(questionText)}#askAiSection`;
   }
 };
 
