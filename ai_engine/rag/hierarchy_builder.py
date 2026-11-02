@@ -1,12 +1,9 @@
 from .document_structure import DocumentSection
-from .heading_detector import detect_heading
 from .toc_page_detector import is_toc_page
 
 
 def build_document_hierarchy(pages: list[dict]):
-    """
-    Build document hierarchy while skipping Table of Contents pages.
-    """
+    """Build hierarchy using page-specific PDF formatting."""
 
     root_sections = []
     stack = []
@@ -15,34 +12,55 @@ def build_document_hierarchy(pages: list[dict]):
         page_number = page["page_number"]
         page_text = page["text"]
 
-        # Skip pages identified as Table of Contents
         if is_toc_page(page_text):
             continue
 
-        lines = page_text.splitlines()
+        lines = page["lines"]
 
-        for line in lines:
-            line = line.strip()
+        # Check whether this page has major headings.
+        has_major_heading = any(
+            line["is_bold"] and line["font_size"] >= 17
+            for line in lines
+        )
 
-            if not line:
+        # Reset hierarchy at the beginning of each page.
+        stack = []
+
+        for line_data in lines:
+            line = line_data["text"].strip()
+            font_size = line_data["font_size"]
+            is_bold = line_data["is_bold"]
+
+            if not line or font_size >= 20:
                 continue
 
-            heading = detect_heading(line)
+            level = None
 
-            if heading:
+            if is_bold and font_size >= 17:
+                level = 1
+
+            elif is_bold and font_size >= 12:
+                level = 2 if has_major_heading else 1
+
+            if level is not None:
                 section = DocumentSection(
-                    title=heading["title"],
-                    level=heading["level"],
+                    title=line,
+                    level=level,
                     page_number=page_number,
-                    section_number=heading["section_number"]
+                    section_number=None
                 )
 
-                while stack and stack[-1].level >= section.level:
+                while stack and stack[-1].level >= level:
                     stack.pop()
 
-                if stack:
+                if level == 1:
+                    root_sections.append(section)
+
+                elif stack:
                     stack[-1].children.append(section)
+
                 else:
+                    section.level = 1
                     root_sections.append(section)
 
                 stack.append(section)

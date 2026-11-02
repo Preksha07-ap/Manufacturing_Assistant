@@ -10,8 +10,7 @@ def normalize_text(text: str) -> str:
 
 def validate_citations(answer: str, retrieved_chunks: list[dict]) -> dict:
     """
-    Validate numbered citations against retrieved chunks.
-    Checks citation numbers, uncited lines, and exact text support.
+    Validate citation numbers, uncited lines, and exact text support.
     """
 
     if answer.strip() == "INSUFFICIENT_INFORMATION":
@@ -28,16 +27,11 @@ def validate_citations(answer: str, retrieved_chunks: list[dict]) -> dict:
     citation_pattern = r"\[Sources:\s*(\d+(?:\s*,\s*\d+)*)\]"
 
     citations = re.findall(citation_pattern, answer)
-
     invalid_citations = []
 
     for citation in citations:
-        source_numbers = [
-            int(number.strip())
-            for number in citation.split(",")
-        ]
-
-        for source_number in source_numbers:
+        for number in citation.split(","):
+            source_number = int(number.strip())
             if source_number not in valid_source_numbers:
                 invalid_citations.append(source_number)
 
@@ -72,8 +66,6 @@ def validate_citations(answer: str, retrieved_chunks: list[dict]) -> dict:
         supported = False
 
         for source_number in source_numbers:
-
-            # Avoid indexing with an invalid source number.
             if source_number not in valid_source_numbers:
                 continue
 
