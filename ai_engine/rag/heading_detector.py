@@ -1,3 +1,4 @@
+
 import re
 
 
@@ -52,10 +53,10 @@ def detect_uppercase_heading(text: str):
         }
 
     return None
+
+
 def detect_heading(text: str):
-    """
-    Unified heading detector.
-    """
+    """Detect numbered or uppercase headings."""
 
     result = detect_numbered_heading(text)
 

@@ -3,8 +3,6 @@ from rag.document_structure import DocumentSection
 import uuid
 
 
-
-
 def process_section(
     section: DocumentSection,
     chunks: list,
@@ -22,6 +20,8 @@ def process_section(
         section_path = f"{parent_path} > {section.title}"
     else:
         section_path = section.title
+
+    # Show parent path for debugging
 
     chunk = {
         "chunk_id": str(uuid.uuid4()),
@@ -43,14 +43,12 @@ def process_section(
     # Process child sections with the current path
     for child in section.children:
         process_section(
-        child,
-        chunks,
-        machine_id,
-        manual_id,
-        section_path
-    )
-
-
+            child,
+            chunks,
+            machine_id,
+            manual_id,
+            section_path
+        )
 
 
 def create_chunks(
@@ -66,10 +64,10 @@ def create_chunks(
 
     for section in sections:
         process_section(
-        section,
-        chunks,
-        machine_id,
-        manual_id
-    )
+            section,
+            chunks,
+            machine_id,
+            manual_id
+        )
 
     return chunks

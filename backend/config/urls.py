@@ -19,5 +19,10 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # User management API
     path('api/', include('user_management.urls')),
+
+    # Manufacturing search API
+    path('api/manufacturing/', include('manufacturing_search.urls')),
 ]
