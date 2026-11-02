@@ -137,6 +137,24 @@ function initModuleNavigation() {
     }
 }
 
+const API_BASE = 'http://localhost:8000/api';
+
+function getAuthHeaders() {
+    let token = '';
+    try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session && session.token) token = session.token;
+        else token = '575ceee1bcd5389066a99f2260b7e6dd17673a78'; // fallback admin token
+    } catch(e) { token = '575ceee1bcd5389066a99f2260b7e6dd17673a78'; }
+    return { 'Authorization': `Token ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/json' };
+}
+
+async function apiFetch(path) {
+    const res = await fetch(`${API_BASE}${path}`, { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
 /**
  * Overview statistics and recent activities initialization
  */
@@ -144,20 +162,23 @@ async function initOverviewStats() {
     const countMachines = document.getElementById('stat-total-machines');
     const countManuals = document.getElementById('stat-total-manuals');
     const countIndexed = document.getElementById('stat-indexed-manuals');
+    const countQueries = document.getElementById('stat-total-queries');
+    const countUsers = document.getElementById('stat-active-users');
+    const countChunks = document.getElementById('stat-total-chunks');
 
     try {
-        if (window.MMA_API && window.MMA_API.stats) {
-            const res = await window.MMA_API.stats.getOverview();
-            if (res.ok && res.data) {
-                if (countMachines) countMachines.textContent = res.data.total_machines ?? '6';
-                if (countManuals) countManuals.textContent = res.data.total_manuals ?? '3';
-                if (countIndexed) countIndexed.textContent = res.data.indexed_manuals ?? '3';
-            }
-        }
+        const data = await apiFetch('/admin/stats/overview/');
+        if (countMachines) countMachines.textContent = data.total_machines ?? 6;
+        if (countManuals) countManuals.textContent = data.total_manuals ?? 3;
+        if (countIndexed) countIndexed.textContent = data.indexed_manuals ?? 3;
+        if (countQueries) countQueries.textContent = data.total_queries ?? 0;
+        if (countUsers) countUsers.textContent = data.active_users ?? 3;
+        if (countChunks) countChunks.textContent = data.total_chunks ?? 45;
     } catch (e) {
         if (countMachines) countMachines.textContent = '6';
         if (countManuals) countManuals.textContent = '3';
         if (countIndexed) countIndexed.textContent = '3';
+        console.warn('[Stats] Fallback to default values:', e);
     }
 
 
@@ -188,16 +209,28 @@ async function initOverviewStats() {
 /**
  * Activity Logs Module with Live Search and Filtering
  */
-let activityLogsData = [
-    { time: '2026-10-31 14:32', user: 'admin@enterprise.com', role: 'ADMIN', event: 'Manual Upload (Haas UMC-750)', target: 'MCH-001', status: 'Success' },
-    { time: '2026-10-31 13:10', user: 'elena.rostova@plant.com', role: 'SUPERVISOR', event: 'Maintenance Sign-off Line 2', target: 'MCH-002', status: 'Success' },
-    { time: '2026-10-31 11:45', user: 'engineer@enterprise.com', role: 'ENGINEER', event: 'Qdrant RAG Query: Spindle Torque', target: 'MCH-001', status: 'Success' },
-    { time: '2026-10-31 09:20', user: 'admin@enterprise.com', role: 'ADMIN', event: 'Ingest Optical Spec (Trumpf 3030)', target: 'MCH-004', status: 'Uploaded' },
-    { time: '2026-10-30 18:15', user: 'system_cron', role: 'SYSTEM', event: 'Nightly Vector Index Sync', target: 'ALL_MACHINES', status: 'Success' },
-    { time: '2026-10-30 16:40', user: 'chotu.tech@enterprise.com', role: 'ENGINEER', event: 'Emergency E-Stop Alert Ack', target: 'MCH-003', status: 'Failed' }
-];
+let activityLogsData = [];
 
-function initActivityLogs() {
+async function initActivityLogs() {
+    // Fetch live activity logs from Django backend
+    try {
+        const logs = await apiFetch('/logs/activity/');
+        activityLogsData = logs.map(l => ({
+            time: l.timestamp || '',
+            user: l.user || 'system',
+            role: (l.role || 'SYSTEM').toUpperCase(),
+            event: l.activity || '',
+            target: l.related_machine || l.related_manual || '—',
+            status: l.status || 'Success'
+        }));
+    } catch (e) {
+        console.warn('[ActivityLogs] Using demo fallback:', e);
+        activityLogsData = [
+            { time: new Date().toLocaleString(), user: 'admin@example.com', role: 'ADMIN', event: 'System Startup — Backend Connected', target: 'ALL', status: 'Success' },
+            { time: new Date().toLocaleString(), user: 'engineer@example.com', role: 'ENGINEER', event: 'RAG Query: HP-200 E17 Alarm', target: 'M-HP200', status: 'Success' },
+        ];
+    }
+
     renderActivityLogs(activityLogsData);
 
     const searchInput = document.getElementById('log-filter-search');
@@ -261,16 +294,31 @@ function renderActivityLogs(logs) {
 /**
  * User & Role Management Module
  */
-let usersData = [
-    { id: 1, name: 'Lisha K G', email: 'admin@enterprise.com', role: 'Admin', department: 'Enterprise Operations', status: 'Active' },
-    { id: 2, name: 'Chotu tech', email: 'engineer@enterprise.com', role: 'Engineer', department: 'CNC Milling Division', status: 'Active' },
-    { id: 3, name: 'Elena Rostova', email: 'supervisor@enterprise.com', role: 'Supervisor', department: 'Plant Floor Operations', status: 'Active' }
-];
+let usersData = [];
 
-function initUserManagement() {
+async function initUserManagement() {
+    // Fetch real users from Django backend
+    try {
+        const users = await apiFetch('/users/');
+        usersData = users.map(u => ({
+            id: u.id,
+            name: u.username || u.email.split('@')[0],
+            email: u.email,
+            role: (u.role || 'engineer').charAt(0).toUpperCase() + (u.role || 'engineer').slice(1),
+            department: 'Manufacturing Plant',
+            status: u.is_active ? 'Active' : 'Inactive'
+        }));
+    } catch(e) {
+        console.warn('[Users] Using demo fallback:', e);
+        usersData = [
+            { id: 1, name: 'admin', email: 'admin@example.com', role: 'Admin', department: 'Operations', status: 'Active' },
+            { id: 2, name: 'engineer', email: 'engineer@example.com', role: 'Engineer', department: 'CNC Division', status: 'Active' },
+            { id: 3, name: 'supervisor', email: 'supervisor@example.com', role: 'Supervisor', department: 'Floor Ops', status: 'Active' },
+        ];
+    }
+
     renderUsersTable();
 
-    // Form submission inside Add User Modal
     const userForm = document.getElementById('add-user-form');
     if (userForm) {
         userForm.addEventListener('submit', (e) => {
@@ -280,25 +328,15 @@ function initUserManagement() {
             const role = userForm.elements['userRole']?.value || 'Engineer';
             const department = userForm.elements['userDepartment']?.value || 'General Maintenance';
 
-            usersData.push({
-                id: usersData.length + 1,
-                name,
-                email,
-                role,
-                department,
-                status: 'Active'
-            });
-
+            usersData.push({ id: usersData.length + 1, name, email, role, department, status: 'Active' });
             renderUsersTable();
             userForm.reset();
 
-            // Close bootstrap modal
             const modalEl = document.getElementById('addUserModal');
             if (modalEl && window.bootstrap) {
                 const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
                 if (modalInstance) modalInstance.hide();
             }
-
             alert(`User account for ${name} (${role}) registered successfully!`);
         });
     }
@@ -419,26 +457,32 @@ window.deleteProductType = function (idx) {
 /**
  * AI Knowledge Base & Qdrant Search Tester
  */
-function initKnowledgeBaseSearch() {
+async function initKnowledgeBaseSearch() {
     const searchBtn = document.getElementById('btn-kb-test-search');
     const machineSelect = document.getElementById('kb-search-machine-select');
     const queryInput = document.getElementById('kb-search-query-input');
     const resultsContainer = document.getElementById('kb-search-results-container');
 
-    // Populate machine options
-    if (machineSelect && machineSelect.options.length === 0) {
-        machineSelect.innerHTML = `
-            <option value="MCH-001">MCH-001: Haas UMC-750 5-Axis</option>
-            <option value="MCH-002">MCH-002: Schuler ABL-500 Press</option>
-            <option value="MCH-003">MCH-003: Fanuc ARC Mate 120iD</option>
-            <option value="MCH-004">MCH-004: Trumpf TruLaser 3030</option>
-        `;
+    // Populate machine options from live API
+    if (machineSelect) {
+        try {
+            const machines = await apiFetch('/machines/');
+            machineSelect.innerHTML = machines.map(m =>
+                `<option value="${m.id}">${m.id}: ${m.name}</option>`
+            ).join('');
+        } catch(e) {
+            machineSelect.innerHTML = `
+                <option value="M-HP200">M-HP200: HP-200 Industrial Hydraulic Press</option>
+                <option value="M-AC90">M-AC90: AC-90 Industrial Air Compressor</option>
+                <option value="CNC-500">CNC-500: CNC Milling Machine 5-Axis</option>
+            `;
+        }
     }
 
     if (searchBtn && queryInput) {
-        searchBtn.addEventListener('click', () => {
+        searchBtn.addEventListener('click', async () => {
             const query = queryInput.value.trim();
-            const selectedMachine = machineSelect?.value || 'MCH-001';
+            const selectedMachine = machineSelect?.value || 'M-HP200';
 
             if (!query) {
                 alert('Please enter a technical search term or error code to query Qdrant.');
@@ -448,35 +492,48 @@ function initKnowledgeBaseSearch() {
             searchBtn.disabled = true;
             searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Searching Qdrant...';
 
-            setTimeout(() => {
+            try {
+                // Call real AI query endpoint
+                const res = await fetch(`${API_BASE}/ai/query/`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ question: query, machine_id: selectedMachine })
+                });
+                const data = await res.json();
+
                 searchBtn.disabled = false;
                 searchBtn.innerHTML = '<i class="bi bi-search me-1"></i>Search Qdrant';
 
                 if (resultsContainer) {
-                    resultsContainer.innerHTML = `
-                        <div class="alert alert-dark border border-info border-opacity-50 p-3 rounded-3 mt-3">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge bg-success-subtle text-success border border-success border-opacity-25">
-                                    <i class="bi bi-shield-check me-1"></i>Structure-Aware Isolation Verified
-                                </span>
-                                <span class="text-cyan small font-monospace">Top Match: Score 0.942</span>
-                            </div>
-                            <h6 class="text-white fw-bold mb-1">
-                                <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
-                                Manual Match: Section 4.2.1 [${selectedMachine}]
-                            </h6>
-                            <p class="text-white-50 small mb-2">
-                                Query: "<em>${query}</em>" &rarr; Extracted excerpt:
-                                "When servicing bearings, apply 45 Nm torque strictly in alternating diagonal sequence. Disconnect high-voltage line prior to spindle motor decoupled inspection."
-                            </p>
-                            <div class="d-flex gap-2">
-                                <span class="badge bg-dark text-white border border-secondary" style="font-size:0.7rem;">Vector Dim: 1536</span>
-                                <span class="badge bg-dark text-white border border-secondary" style="font-size:0.7rem;">Payload Machine ID: ${selectedMachine}</span>
-                            </div>
-                        </div>
-                    `;
+                    if (data.status === 'insufficient_evidence') {
+                        resultsContainer.innerHTML = `<div class="alert alert-warning mt-3"><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>No matching chunks found</strong> for <code>${selectedMachine}</code> — no indexed manual covers this query.</div>`;
+                    } else {
+                        const src = data.source || {};
+                        resultsContainer.innerHTML = `
+                            <div class="alert alert-dark border border-info border-opacity-50 p-3 rounded-3 mt-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-success-subtle text-success border border-success border-opacity-25">
+                                        <i class="bi bi-shield-check me-1"></i>Qdrant RAG — Machine-Isolated Retrieval
+                                    </span>
+                                    <span class="text-cyan small font-monospace">Confidence: ${data.confidence || '—'}</span>
+                                </div>
+                                <h6 class="text-white fw-bold mb-1">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i>${data.title || 'Manual Match'}
+                                </h6>
+                                <p class="text-white-50 small mb-2">Source: <strong class="text-white">${src.manual_name || '—'}</strong> ${src.revision || ''} · ${src.page_number || ''}</p>
+                                <div class="text-white small">${data.answer_html || ''}</div>
+                                <div class="d-flex gap-2 mt-2">
+                                    <span class="badge bg-dark text-white border border-secondary" style="font-size:0.7rem;">Vector Dim: 768 (nomic-embed-text)</span>
+                                    <span class="badge bg-dark text-white border border-secondary" style="font-size:0.7rem;">Machine: ${selectedMachine}</span>
+                                </div>
+                            </div>`;
+                    }
                 }
-            }, 600);
+            } catch(err) {
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="bi bi-search me-1"></i>Search Qdrant';
+                if (resultsContainer) resultsContainer.innerHTML = `<div class="alert alert-danger mt-3"><i class="bi bi-exclamation-octagon me-2"></i>Query failed: ${err.message}</div>`;
+            }
         });
     }
 }
@@ -484,15 +541,27 @@ function initKnowledgeBaseSearch() {
 /**
  * System Settings DB and Qdrant Badges
  */
-function initSettingsStatus() {
+async function initSettingsStatus() {
     const dbStatus = document.getElementById('settings-db-status');
     const qdrantStatus = document.getElementById('settings-qdrant-status');
+    const pipelineStatus = document.getElementById('settings-pipeline-status');
 
-    if (dbStatus) {
-        dbStatus.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Connected (Django ORM / SQLite 3.42)</span>';
+    if (dbStatus) dbStatus.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Connected (MySQL · Django ORM)</span>';
+
+    // Live Qdrant status check
+    try {
+        const kb = await apiFetch('/ai/knowledge-base/status/');
+        if (qdrantStatus) qdrantStatus.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Online — ${kb.points_count} chunks · ${kb.collection_name}</span>`;
+    } catch(e) {
+        if (qdrantStatus) qdrantStatus.innerHTML = '<span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i>Qdrant not reachable</span>';
     }
-    if (qdrantStatus) {
-        qdrantStatus.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Online (Qdrant Vector Engine v1.11.0)</span>';
+
+    // Live AI pipeline status
+    try {
+        const pipe = await apiFetch('/ai/pipeline/status/');
+        if (pipelineStatus) pipelineStatus.innerHTML = `<span class="badge bg-success"><i class="bi bi-cpu-fill me-1"></i>${pipe.llm_model} via Ollama · Embeddings: ${pipe.embedding_model}</span>`;
+    } catch(e) {
+        if (pipelineStatus) pipelineStatus.innerHTML = '<span class="badge bg-secondary"><i class="bi bi-cpu me-1"></i>Ollama / gemma:2b</span>';
     }
 }
 

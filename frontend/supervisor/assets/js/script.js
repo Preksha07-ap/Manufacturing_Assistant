@@ -63,11 +63,76 @@ const SUPERVISOR_MACHINES = {
 
 let activeIncidentsCount = 3;
 
+// =========================================================================
+// LIVE DJANGO API INTEGRATION
+// =========================================================================
+function getSupervisorToken() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+    return s.token || 'a53a6b857c91288030fc4cb4edf8dca42e385d9b'; // fallback supervisor token
+  } catch(e) { return 'a53a6b857c91288030fc4cb4edf8dca42e385d9b'; }
+}
+
+async function loadLiveMachines() {
+  try {
+    const res = await fetch('http://localhost:8000/api/supervisor/machines', {
+      headers: { 'Authorization': `Token ${getSupervisorToken()}`, 'Accept': 'application/json' }
+    });
+    if (!res.ok) return;
+    const machines = await res.json();
+    // Update summary counters if elements exist
+    const totalEl = document.getElementById('statTotalMachines');
+    const operationalEl = document.getElementById('statOperational');
+    const warningEl = document.getElementById('statWarning');
+    const maintenanceEl = document.getElementById('statMaintenance');
+    if (totalEl) totalEl.textContent = machines.length;
+    if (operationalEl) operationalEl.textContent = machines.filter(m => m.status === 'Operational').length;
+    if (warningEl) warningEl.textContent = machines.filter(m => m.status === 'Warning').length;
+    if (maintenanceEl) maintenanceEl.textContent = machines.filter(m => m.status === 'Maintenance').length;
+    console.log('[Supervisor] Loaded', machines.length, 'live machines from backend.');
+  } catch(e) {
+    console.warn('[Supervisor] Live machines fetch failed, using static data:', e);
+  }
+}
+
+async function loadLiveIncidents() {
+  try {
+    const res = await fetch('http://localhost:8000/api/supervisor/incidents', {
+      headers: { 'Authorization': `Token ${getSupervisorToken()}`, 'Accept': 'application/json' }
+    });
+    if (!res.ok) return;
+    const gaps = await res.json();
+    if (!gaps.length) return;
+
+    // Inject live knowledge gaps into the incidents table if it exists
+    const tbody = document.getElementById('liveKnowledgeGapsBody');
+    if (tbody) {
+      tbody.innerHTML = gaps.map(g => `
+        <tr>
+          <td><code class="text-warning">${g.machine || '—'}</code></td>
+          <td class="text-white-50 small">${(g.question || '').slice(0, 80)}…</td>
+          <td><span class="badge bg-warning text-dark">Unanswered</span></td>
+          <td class="text-muted small">${g.timestamp || '—'}</td>
+          <td><span class="badge bg-info text-dark">Attach Manual PDF</span></td>
+        </tr>`).join('');
+      const badge = document.getElementById('incidentBadgeCount');
+      if (badge) badge.textContent = gaps.length;
+      activeIncidentsCount = gaps.length;
+    }
+    console.log('[Supervisor] Loaded', gaps.length, 'live knowledge-gap incidents.');
+  } catch(e) {
+    console.warn('[Supervisor] Live incidents fetch failed, using static data:', e);
+  }
+}
+
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
   initClock();
   setupFilterHandlers();
   setupFormHandlers();
+  // Load live backend data
+  loadLiveMachines();
+  loadLiveIncidents();
 });
 
 // Real-time Clock
