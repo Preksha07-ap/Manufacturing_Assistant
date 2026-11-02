@@ -101,29 +101,38 @@ def store_chunks(
 def search_chunks(
     query_embedding: list[float],
     machine_id: str,
-    limit: int = 3
+    limit: int = 3,
+    manual_id: str = None
 ):
     """
-    Search Qdrant for relevant chunks belonging
-    only to the requested machine.
+    Search relevant chunks for a specific machine
+    and optionally a specific manual.
     """
 
     if not machine_id:
         raise ValueError("machine_id is required for retrieval.")
 
-    machine_filter = Filter(
-        must=[
+    conditions = [
+        FieldCondition(
+            key="machine_id",
+            match=MatchValue(value=machine_id)
+        )
+    ]
+
+    if manual_id:
+        conditions.append(
             FieldCondition(
-                key="machine_id",
-                match=MatchValue(value=machine_id)
+                key="manual_id",
+                match=MatchValue(value=manual_id)
             )
-        ]
-    )
+        )
+
+    search_filter = Filter(must=conditions)
 
     results = client.query_points(
         collection_name=COLLECTION_NAME,
         query=query_embedding,
-        query_filter=machine_filter,
+        query_filter=search_filter,
         limit=limit,
         with_payload=True
     ).points
@@ -140,7 +149,6 @@ def search_chunks(
         }
         for point in results
     ]
-
 
 # ==========================================
 # RECREATE COLLECTION

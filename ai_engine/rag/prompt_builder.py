@@ -29,11 +29,17 @@ STRICT RULES:
 4. Do not add safety precautions that are not explicitly stated.
 5. Do not add page numbers or technical details unless needed and explicitly supported.
 6. Write a direct answer to the engineer's question.
-7. Every answer statement must end with its supporting source marker.
-8. Use this exact source marker format: [Sources: 2]
-9. Use only source numbers provided in the context.
-10. Never output section names, page labels, or content labels as a replacement for an answer.
-11. If the context does not answer the question, output exactly:
+7. Include ALL instructions from the retrieved context that directly answer the engineer's question. Do not stop after finding only one relevant instruction.8. Do not omit relevant instructions just because one instruction already answers part of the question.
+9. Write exactly ONE factual statement per line.
+10. Every factual statement MUST end with its own source marker on the SAME line.
+11. NEVER place citations on a separate line or combine citations at the end.
+12. Repeat the source number for every statement supported by that source.
+13. Before submitting, check that EVERY factual line ends with [Sources: N].
+14. If a line does not have a citation, rewrite it with the correct citation or remove it.
+15. Use this exact source marker format: [Sources: 2]
+16. Use only source numbers provided in the context.
+17. Never output section names, page labels, or content labels as a replacement for an answer.
+18. If the context does not answer the question, output exactly:
 INSUFFICIENT_INFORMATION
 
 EXAMPLE:
@@ -43,17 +49,18 @@ Question: What should I do before maintenance?
 Context:
 [Source 1]
 Content: Switch off power before maintenance.
+Wear protective gloves.
 
 [Source 2]
-Content: Wear protective gloves.
+Content: Check the power supply before starting.
 
 Correct answer:
 Switch off power before maintenance. [Sources: 1]
-Wear protective gloves. [Sources: 2]
+Wear protective gloves. [Sources: 1]
 
 Incorrect answer:
-[Source 1]
-Content: Switch off power before maintenance.
+Switch off power before maintenance. [Sources: 1]
+Wear protective gloves. [Sources: 2]
 
 NOW ANSWER THE ACTUAL QUESTION.
 

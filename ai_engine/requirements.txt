@@ -3,3 +3,4 @@ openai
 qdrant-client
 python-dotenv
 tiktoken
+requests

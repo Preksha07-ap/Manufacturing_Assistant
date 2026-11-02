@@ -1,6 +1,6 @@
-from rag.pdf_extractor import extract_pdf_text
-from rag.hierarchy_builder import build_document_hierarchy
-from rag.toc_extractor import extract_toc_entries
+from .pdf_extractor import extract_pdf_text
+from .hierarchy_builder import build_document_hierarchy
+from .toc_extractor import extract_toc_entries
 
 
 def process_document(pdf_path: str):
