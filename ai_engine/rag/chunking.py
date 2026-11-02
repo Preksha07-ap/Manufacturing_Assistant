@@ -1,5 +1,5 @@
 
-from rag.document_structure import DocumentSection
+from .document_structure import DocumentSection
 import hashlib
 
 

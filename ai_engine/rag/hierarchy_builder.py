@@ -1,6 +1,6 @@
-from rag.document_structure import DocumentSection
-from rag.heading_detector import detect_heading
-from rag.toc_page_detector import is_toc_page
+from .document_structure import DocumentSection
+from .heading_detector import detect_heading
+from .toc_page_detector import is_toc_page
 
 
 def build_document_hierarchy(pages: list[dict]):
