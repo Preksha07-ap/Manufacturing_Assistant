@@ -37,14 +37,32 @@
             <!-- Brand & Header -->
             <div class="text-center mb-4">
                 <div class="brand-badge mb-3 d-inline-flex align-items-center justify-content-center">
-                    <i class="bi bi-cpu-fill" aria-hidden="true"></i>
+                    <i class="bi bi-gear-wide-connected" aria-hidden="true"></i>
                 </div>
-                <h1 id="portal-title" class="brand-title">Manufacturing Manual Intelligence Assistant</h1>
-                <p class="brand-subtitle">Secure Login Portal</p>
+                <h1 id="portal-title" class="brand-title">Manufacturing Assistant</h1>
+                <p class="brand-subtitle">Unified Operations Portal &bull; Phase 1 &amp; Phase 2</p>
             </div>
 
             <!-- Global Status / Error Alert Banner -->
             <div id="auth-alert" class="alert d-none" role="alert" aria-live="polite"></div>
+
+            <!-- Quick Demo Role Switcher -->
+            <div class="mb-3 p-2 rounded" style="background: rgba(201,154,86,0.12); border: 1px dashed rgba(201,154,86,0.35);">
+                <div class="small fw-semibold text-warning mb-2 text-center" style="font-size:0.78rem;">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Quick Demo Access (1-Click Fill)
+                </div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" onclick="quickFillRole('engineer')" style="font-size:0.75rem;">
+                        <i class="bi bi-camera-fill me-1"></i>Engineer
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" onclick="quickFillRole('supervisor')" style="font-size:0.75rem;">
+                        <i class="bi bi-clipboard2-check-fill me-1"></i>Supervisor
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" onclick="quickFillRole('admin')" style="font-size:0.75rem;">
+                        <i class="bi bi-shield-lock-fill me-1"></i>Admin
+                    </button>
+                </div>
+            </div>
 
             <!-- Login Form -->
             <form id="login-form" novalidate autocomplete="on">
@@ -145,8 +163,22 @@
                 </button>
             </form>
 
+            <!-- Quick Jump to Phase 1 & 2 -->
+            <div class="mt-3 pt-2 border-top border-secondary border-opacity-25 text-center" style="font-size:0.75rem;">
+                <div class="text-white-50 mb-1">Direct Workspace Launch:</div>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/phase2/engineer/index.html" class="text-warning text-decoration-none fw-semibold">
+                        <i class="bi bi-camera-fill me-1"></i>Phase 2 AI Inspection
+                    </a>
+                    <span class="text-secondary">&bull;</span>
+                    <a href="/engineer/index.html" class="text-white-50 text-decoration-none">
+                        <i class="bi bi-journal-text me-1"></i>Phase 1 Manuals
+                    </a>
+                </div>
+            </div>
+
             <!-- Card Footer Security Note -->
-            <div class="card-footer-note text-center mt-4">
+            <div class="card-footer-note text-center mt-3">
                 <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
                 <span>Enterprise Authentication &bull; Authorized Personnel Only</span>
             </div>
@@ -158,6 +190,22 @@
 
     <!-- Role-Based Authentication Controller -->
     <script src="assets/js/auth.js"></script>
+    <script>
+      function quickFillRole(role) {
+        const creds = {
+          engineer: { email: 'engineer@demo.com', pwd: 'eng123' },
+          supervisor: { email: 'supervisor@demo.com', pwd: 'sup123' },
+          admin: { email: 'admin@demo.com', pwd: 'admin123' }
+        };
+        if (creds[role]) {
+          document.getElementById('role').value = role;
+          document.getElementById('email').value = creds[role].email;
+          document.getElementById('password').value = creds[role].pwd;
+          // Trigger role change event so UI updates
+          document.getElementById('role').dispatchEvent(new Event('change'));
+        }
+      }
+    </script>
 </body>
 </html>
 

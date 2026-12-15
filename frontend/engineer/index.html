@@ -47,6 +47,11 @@
             <div class="unified-brand-subtitle">Engineer Workstation</div>
           </div>
         </a>
+        <a href="/phase2/engineer/index.html" class="btn btn-sm btn-outline-warning ms-3 d-none d-lg-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+          <i class="bi bi-camera-fill text-warning"></i>
+          <span>Launch Phase 2 AI Inspection &rarr;</span>
+        </a>
+
       </div>
 
       <!-- Right Nav: Live Status, Profile Pill, Sign Out -->
@@ -88,15 +93,34 @@
       <!-- 2. FIXED, CLEAN LEFT SIDEBAR (Desktop) -->
       <aside class="col-md-3 col-lg-2 d-none d-md-block sidebar border-end min-vh-100 p-0" id="desktopSidebar">
         <div class="sidebar-sticky p-3">
-          <div class="sidebar-heading text-uppercase text-muted fw-bold small mb-3 px-2">Navigation</div>
+          <div class="sidebar-heading text-uppercase text-warning fw-bold small mb-2 px-2">
+            <i class="bi bi-camera-fill me-1"></i> Quality Inspection
+          </div>
+          <nav class="nav nav-pills flex-column gap-1 mb-3">
+            <a class="nav-link active d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#inspectionSection" id="navInspection">
+              <i class="bi bi-camera-fill text-warning"></i>
+              <span>Inspect Product</span>
+            </a>
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#batchSection" id="navBatch">
+              <i class="bi bi-stack text-info"></i>
+              <span>Batch Upload</span>
+            </a>
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#historySection" id="navInspHistory">
+              <i class="bi bi-clipboard2-pulse text-success"></i>
+              <span>My Inspections</span>
+            </a>
+          </nav>
+
+          <hr class="my-2 text-muted opacity-25">
+          <div class="sidebar-heading text-uppercase text-muted fw-bold small mb-2 px-2">Manuals & Machinery (Phase 1)</div>
           <nav class="nav nav-pills flex-column gap-1">
-            <a class="nav-link active d-flex align-items-center gap-2 py-2 px-3 rounded-2" href="#dashboardSection" id="navDashboard">
-              <i class="bi bi-grid-fill"></i>
-              <span>Dashboard</span>
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#dashboardSection" id="navDashboard">
+              <i class="bi bi-cpu"></i>
+              <span>Floor Machinery</span>
             </a>
             <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#askAiSection" id="navAskAi">
               <i class="bi bi-robot"></i>
-              <span>Ask AI</span>
+              <span>Ask AI Manuals</span>
             </a>
             <a class="nav-link d-flex align-items-center justify-content-between py-2 px-3 rounded-2 text-white" href="query-history.html" id="navQueryHistory">
               <span class="d-flex align-items-center gap-2">
@@ -135,15 +159,33 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body p-3">
-          <div class="sidebar-heading text-uppercase text-muted fw-bold small mb-3">Navigation</div>
-          <nav class="nav nav-pills flex-column gap-1">
-            <a class="nav-link active d-flex align-items-center gap-2 py-2 px-3 rounded-2" href="#dashboardSection" data-bs-dismiss="offcanvas">
-              <i class="bi bi-grid-fill"></i>
-              <span>Dashboard</span>
+          <div class="sidebar-heading text-uppercase text-warning fw-bold small mb-2 px-2">
+            <i class="bi bi-camera-fill me-1"></i> Quality Inspection
+          </div>
+          <nav class="nav nav-pills flex-column gap-1 mb-3">
+            <a class="nav-link active d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#inspectionSection" id="navInspectionMobile" data-bs-dismiss="offcanvas">
+              <i class="bi bi-camera-fill text-warning"></i>
+              <span>Inspect Product</span>
             </a>
-            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#askAiSection" data-bs-dismiss="offcanvas">
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#batchSection" id="navBatchMobile" data-bs-dismiss="offcanvas">
+              <i class="bi bi-stack text-info"></i>
+              <span>Batch Upload</span>
+            </a>
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#historySection" id="navInspHistoryMobile" data-bs-dismiss="offcanvas">
+              <i class="bi bi-clipboard2-pulse text-success"></i>
+              <span>My Inspections</span>
+            </a>
+          </nav>
+          <hr class="my-2 text-muted opacity-25">
+          <div class="sidebar-heading text-uppercase text-muted fw-bold small mb-2 px-2">Manuals & Machinery (Phase 1)</div>
+          <nav class="nav nav-pills flex-column gap-1">
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#dashboardSection" id="navDashboardMobile" data-bs-dismiss="offcanvas">
+              <i class="bi bi-cpu"></i>
+              <span>Floor Machinery</span>
+            </a>
+            <a class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded-2 text-white" href="#askAiSection" id="navAskAiMobile" data-bs-dismiss="offcanvas">
               <i class="bi bi-robot"></i>
-              <span>Ask AI</span>
+              <span>Ask AI Manuals</span>
             </a>
             <a class="nav-link d-flex align-items-center justify-content-between py-2 px-3 rounded-2 text-white" href="query-history.html" data-bs-dismiss="offcanvas">
               <span class="d-flex align-items-center gap-2">
@@ -158,9 +200,27 @@
 
       <!-- 3. MAIN DASHBOARD CONTENT AREA -->
       <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4" id="mainContent">
+        <!-- Phase 2 Integration Banner -->
+        <div class="alert alert-warning border border-warning d-flex flex-wrap align-items-center justify-content-between p-3 mb-4 rounded-3" style="background: rgba(201,154,86,0.15); border-color: rgba(201,154,86,0.4) !important;">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:42px;height:42px;background:rgba(201,154,86,0.25);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+              <i class="bi bi-camera-fill text-warning fs-4"></i>
+            </div>
+            <div>
+              <div class="text-white fw-bold fs-6">Phase 2 AI Visual Quality Inspection (Metal Plate Defect Detection)</div>
+              <div class="text-white-50 small">Upload plate images (JPG/PNG), run BIT-PLATE-CV-1.0 AI inference, check confidence and batch processing.</div>
+            </div>
+          </div>
+          <div class="mt-2 mt-md-0">
+            <a href="/phase2/engineer/index.html" class="btn btn-warning fw-bold text-dark px-3 py-2 shadow-sm">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Open Phase 2 AI Inspection
+            </a>
+          </div>
+        </div>
+
         
         <!-- Dashboard Header -->
-        <section id="dashboardSection" class="mb-4">
+        <section id="dashboardSection" class="mb-4" style="display:none;">
           <div class="engineer-page-header">
             <div class="engineer-title-group">
               <h1 class="engineer-page-title">Engineer Dashboard</h1>
@@ -252,7 +312,7 @@
 
 
         <!-- 3 & 4. QUESTION FORM & AI ANSWER SECTION -->
-        <section id="askAiSection" class="mb-5">
+        <section id="askAiSection" class="mb-5" style="display:none;">
           <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header border-bottom py-3 px-4">
               <div class="d-flex justify-content-between align-items-center">
@@ -383,18 +443,18 @@
                 </h6>
                 <div class="text-white-50 small mb-3 lh-base" id="answerBody">
                   <p class="mb-2 text-white">
-                    According to the technical service manual, <strong>Error E-304</strong> indicates that spindle bearing thermistor <code>TH-02</code> has exceeded the operating threshold of <strong>75.0 °C</strong>. Follow the certified steps below:
+                    According to the technical service manual, <strong>Error E-304</strong> indicates that spindle bearing thermistor <code>TH-02</code> has exceeded the operating threshold of <strong>75.0 Â°C</strong>. Follow the certified steps below:
                   </p>
                   <ol class="ps-3 mb-3 text-white-50">
                     <li class="mb-1"><strong class="text-white">Engage Controlled Feed Hold:</strong> Immediately pause the active cycle via the control pendant. Do not cut main breaker power suddenly to prevent thermal shock to ceramic bearings.</li>
                     <li class="mb-1"><strong class="text-white">Check Coolant Circuit Flow:</strong> Verify chiller reservoir fluid level and ensure manifold supply valve <code>V-12</code> is in the fully open position.</li>
                     <li class="mb-1"><strong class="text-white">Inspect Return Filter Mesh:</strong> Clear cartridge filter <code>F-02</code> of swarf or metal fines that may impede cooling return pressure.</li>
-                    <li><strong class="text-white">Mandatory Idle Dwell:</strong> Maintain auxiliary chiller circulation for a minimum of 20 minutes until temperature stabilizes below 50.0 °C before clearing the alarm.</li>
+                    <li><strong class="text-white">Mandatory Idle Dwell:</strong> Maintain auxiliary chiller circulation for a minimum of 20 minutes until temperature stabilizes below 50.0 Â°C before clearing the alarm.</li>
                   </ol>
                   <div class="alert alert-warning py-2 px-3 small mb-0 d-flex align-items-center gap-2">
                     <i class="bi bi-exclamation-triangle-fill flex-shrink-0 text-warning fs-5"></i>
                     <div>
-                      <strong>Safety Protocol:</strong> If the temperature does not drop below 60.0 °C within 10 minutes of coolant circulation, initiate Lockout/Tagout (LOTO) and contact the Shift Supervisor.
+                      <strong>Safety Protocol:</strong> If the temperature does not drop below 60.0 Â°C within 10 minutes of coolant circulation, initiate Lockout/Tagout (LOTO) and contact the Shift Supervisor.
                     </div>
                   </div>
                 </div>
@@ -462,6 +522,208 @@
         </section>
 
 
+
+      <!-- ============================================================
+           PHASE 2 KPI ROW (appended to Dashboard Section dynamically)
+           ============================================================ -->
+
+      <!-- ============================================================
+           SECTION: SINGLE IMAGE INSPECTION
+           ============================================================ -->
+      <section id="inspectionSection" class="mb-5">
+        <div class="engineer-page-header mb-3">
+          <div class="engineer-title-group">
+            <h1 class="engineer-page-title"><i class="bi bi-camera-fill me-2 text-info"></i>Inspect Product</h1>
+            <p class="engineer-page-subtitle">Upload a single product image for AI-based defect classification.</p>
+          </div>
+        </div>
+
+        <!-- Phase 2 KPI mini-row -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="stat-card text-center p-3">
+              <div class="stat-number text-white" id="kpiTotalInsp">—</div>
+              <div class="stat-label text-white-50 small">Total Inspections</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card text-center p-3" style="border-color:rgba(25,135,84,.4);">
+              <div class="stat-number text-success" id="kpiNormal">—</div>
+              <div class="stat-label text-white-50 small">Normal</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card text-center p-3" style="border-color:rgba(220,53,69,.4);">
+              <div class="stat-number text-danger" id="kpiDefective">—</div>
+              <div class="stat-label text-white-50 small">Defective</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card text-center p-3" style="border-color:rgba(255,193,7,.4);">
+              <div class="stat-number text-warning" id="kpiPendingReview">—</div>
+              <div class="stat-label text-white-50 small">Pending Review</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-header border-bottom py-3 px-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-semibold text-white"><i class="bi bi-image-fill me-2 text-info"></i>Single Image Inspection</h6>
+            </div>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <!-- Product Selector -->
+                <label class="form-label text-white-50 small fw-semibold text-uppercase">Product</label>
+                <select class="form-select bg-dark text-white border-secondary mb-3" id="singleProductSelect">
+                  <option value="">Loading products…</option>
+                </select>
+
+                <!-- Upload Dropzone -->
+                <label class="form-label text-white-50 small fw-semibold text-uppercase">Image</label>
+                <div class="insp-dropzone" id="singleDropzone">
+                  <i class="bi bi-cloud-upload-fill fs-2 text-white-50 mb-2"></i>
+                  <p class="mb-0 text-white-50 small">Drag &amp; drop or click to select</p>
+                  <p class="mb-0 text-muted" style="font-size:0.75rem;">JPEG / PNG · Max 5 MB · 64×64 – 4096×4096 px</p>
+                  <input type="file" id="singleFileInput" accept="image/jpeg,image/png" class="d-none">
+                </div>
+                <div class="text-danger small mt-1" id="singleFileError"></div>
+                <button class="btn btn-primary-glass mt-3 w-100" id="singleSubmitBtn">
+                  <i class="bi bi-play-circle-fill me-2"></i>Run Inspection
+                </button>
+              </div>
+              <div class="col-md-6">
+                <!-- Image Preview -->
+                <div id="singlePreviewWrap" class="d-none mb-3">
+                  <label class="form-label text-white-50 small fw-semibold text-uppercase">Preview</label>
+                  <img id="singlePreviewImg" src="" alt="Preview" class="img-fluid rounded insp-result-img">
+                </div>
+                <!-- Result Panel -->
+                <div id="singleResultPanel" class="d-none"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: BATCH INSPECTION
+           ============================================================ -->
+      <section id="batchSection" class="mb-5" style="display:none;">
+        <div class="engineer-page-header mb-3">
+          <div class="engineer-title-group">
+            <h1 class="engineer-page-title"><i class="bi bi-stack me-2 text-info"></i>Batch Upload</h1>
+            <p class="engineer-page-subtitle">Submit multiple product images for parallel AI inspection.</p>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-header border-bottom py-3 px-4">
+            <h6 class="mb-0 fw-semibold text-white"><i class="bi bi-images me-2 text-info"></i>Batch Image Inspection</h6>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-4">
+              <div class="col-md-5">
+                <label class="form-label text-white-50 small fw-semibold text-uppercase">Product</label>
+                <select class="form-select bg-dark text-white border-secondary mb-3" id="batchProductSelect">
+                  <option value="">Loading products…</option>
+                </select>
+
+                <label class="form-label text-white-50 small fw-semibold text-uppercase">Add Images</label>
+                <div class="d-flex gap-2 mb-3">
+                  <button class="btn btn-secondary-glass flex-grow-1" id="batchAddFilesBtn">
+                    <i class="bi bi-plus-circle me-2"></i>Add Files
+                  </button>
+                  <input type="file" id="batchFileInput" accept="image/jpeg,image/png" multiple class="d-none">
+                  <span class="badge bg-secondary align-self-center" id="batchFileCount">0</span>
+                </div>
+
+                <div id="batchFileList" class="mb-3" style="max-height:220px;overflow-y:auto;">
+                  <p class="text-white-50 small text-center py-2">No files selected.</p>
+                </div>
+
+                <button class="btn btn-primary-glass w-100" id="batchSubmitBtn">
+                  <i class="bi bi-upload me-2"></i>Submit Batch
+                </button>
+              </div>
+              <div class="col-md-7">
+                <div id="batchProgressPanel" class="d-none"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: INSPECTION HISTORY
+           ============================================================ -->
+      <section id="historySection" class="mb-5" style="display:none;">
+        <div class="engineer-page-header mb-3">
+          <div class="engineer-title-group">
+            <h1 class="engineer-page-title"><i class="bi bi-clipboard2-pulse me-2 text-info"></i>My Inspections</h1>
+            <p class="engineer-page-subtitle">Review your submitted inspections and their AI results.</p>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-header border-bottom py-3 px-4">
+            <div class="row g-2 align-items-end">
+              <div class="col-sm-3">
+                <label class="form-label text-white-50 small mb-1">Result</label>
+                <select class="form-select form-select-sm bg-dark text-white border-secondary" id="histClassFilter">
+                  <option value="">All Results</option>
+                  <option value="Normal">Normal</option>
+                  <option value="Defective">Defective</option>
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <label class="form-label text-white-50 small mb-1">From</label>
+                <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary" id="histFromDate">
+              </div>
+              <div class="col-sm-3">
+                <label class="form-label text-white-50 small mb-1">To</label>
+                <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary" id="histToDate">
+              </div>
+              <div class="col-sm-3">
+                <button class="btn btn-secondary-glass btn-sm w-100" id="histFilterBtn">
+                  <i class="bi bi-funnel-fill me-1"></i>Filter
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-dark table-hover table-borderless mb-0 align-middle">
+                <thead class="border-bottom border-secondary border-opacity-25">
+                  <tr class="small text-white-50 text-uppercase">
+                    <th class="px-4">ID</th>
+                    <th>File</th>
+                    <th>Product</th>
+                    <th>AI Result</th>
+                    <th>Confidence</th>
+                    <th>Date</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="histTableBody">
+                  <tr><td colspan="7" class="text-center text-white-50 py-4"><span class="spinner-border spinner-border-sm"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2 px-4">
+            <button class="btn btn-sm btn-secondary-glass" id="histPrevBtn" disabled>
+              <i class="bi bi-chevron-left"></i> Prev
+            </button>
+            <div id="histPagination"></div>
+            <button class="btn btn-sm btn-secondary-glass" id="histNextBtn" disabled>
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
       </main>
     </div>
   </div>
@@ -483,6 +745,9 @@
   <!-- Custom JS -->
   <script src="../assets/js/knowledge-gap-workflow.js"></script>
   <script src="assets/js/script.js"></script>
+  <!-- Phase 2 Inspection -->
+  <script src="assets/js/inspection-api.js"></script>
+  <script src="assets/js/phase2-inspection.js"></script>
 
   <!-- ============================================================
        MODAL: ENGINEER TECHNICAL MANUAL VIEWER
@@ -546,6 +811,27 @@
           <button type="button" class="btn btn-primary-glass" id="btnAskAboutManual">
             <i class="bi bi-chat-left-dots-fill me-1"></i> Query AI About This Manual
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Inspection History Detail Modal -->
+  <div class="modal fade" id="histDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark border border-secondary border-opacity-25">
+        <div class="modal-header border-bottom border-secondary border-opacity-25">
+          <h5 class="modal-title text-white fw-semibold fs-6">
+            <i class="bi bi-clipboard2-data me-2 text-info"></i>Inspection Detail
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="histDetailModalBody">
+          <div class="text-center py-4"><span class="spinner-border"></span></div>
+        </div>
+        <div class="modal-footer border-top border-secondary border-opacity-25">
+          <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>

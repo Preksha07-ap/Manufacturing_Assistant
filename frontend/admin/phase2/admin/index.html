@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manufacturing Inspection Management | Admin Console</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --bg-darkest: #0B0908;
+      --card-bg: rgba(26, 21, 18, 0.85);
+      --panel-bg: rgba(30, 24, 20, 0.92);
+      --gold: #C99A56;
+      --gold-hover: #DFAC6C;
+      --border-color: rgba(201, 154, 86, 0.2);
+      --text-white: #FFFFFF;
+      --text-cream: #F0E7DD;
+      --text-muted: #9E8E81;
+    }
+    body {
+      background-color: var(--bg-darkest);
+      color: var(--text-cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.75rem;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+    .brand-badge {
+      background: rgba(201, 154, 86, 0.15);
+      color: var(--gold);
+      border: 1px solid var(--border-color);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+    .sidebar {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      min-height: calc(100vh - 61px);
+      padding: 1.5rem 1rem;
+    }
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      padding-left: 0.5rem;
+    }
+    .nav-pills .nav-link {
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+      margin-bottom: 0.35rem;
+    }
+    .nav-pills .nav-link:hover {
+      color: var(--text-white);
+      background: rgba(201, 154, 86, 0.1);
+    }
+    .nav-pills .nav-link.active {
+      color: var(--text-white);
+      background: rgba(201, 154, 86, 0.25);
+      border: 1px solid var(--gold);
+    }
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-white);
+      line-height: 1.1;
+    }
+    .kpi-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #000;
+      font-weight: 600;
+      border: none;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+    }
+    .btn-gold:hover {
+      background: var(--gold-hover);
+      color: #000;
+    }
+    .table-dark-custom {
+      --bs-table-bg: transparent;
+      --bs-table-hover-bg: rgba(201, 154, 86, 0.05);
+      color: var(--text-cream);
+    }
+    .table-dark-custom th {
+      border-bottom: 1px solid rgba(201, 154, 86, 0.2);
+      color: var(--gold);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .table-dark-custom td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-gear-wide-connected text-warning fs-4"></i>
+      <div class="brand-title">Manufacturing Assistant</div>
+      <span class="brand-badge"><i class="bi bi-sliders me-1"></i>PHASE 2 ADMIN CONSOLE</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2 text-muted small">
+        <i class="bi bi-person-badge text-warning"></i>
+        <span>Admin:</span>
+        <strong class="text-white" id="userEmailBadge">admin@demo.com</strong>
+      </div>
+      <a href="/admin/index.html" class="btn btn-sm btn-outline-danger" onclick="logout()">
+        <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+      </a>
+    </div>
+  </header>
+
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 sidebar">
+        <div class="nav-label">System Administration</div>
+        <div class="nav nav-pills flex-column mb-4" id="viewNav">
+          <button class="nav-link active text-start" data-view="overview-view" onclick="switchView('overview-view')">
+            <i class="bi bi-grid-fill text-warning"></i>
+            <span>Inspection Overview</span>
+          </button>
+          <button class="nav-link text-start" data-view="products-view" onclick="switchView('products-view')">
+            <i class="bi bi-box-seam-fill text-info"></i>
+            <span>Product Catalog</span>
+          </button>
+          <button class="nav-link text-start" data-view="inspections-view" onclick="switchView('inspections-view')">
+            <i class="bi bi-camera-fill text-success"></i>
+            <span>Global Inspections</span>
+          </button>
+          <button class="nav-link text-start" data-view="activity-view" onclick="switchView('activity-view')">
+            <i class="bi bi-clock-history text-white"></i>
+            <span>System Activity</span>
+          </button>
+        </div>
+
+        <div class="nav-label">Phase 1 Archive</div>
+        <a href="/admin/pages/dashboard.html" class="btn btn-outline-secondary btn-sm w-100 text-start" style="font-size:0.75rem;">
+          <i class="bi bi-file-earmark-pdf me-1"></i> Phase 1 Manuals &amp; PDFs
+        </a>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 col-lg-10 p-4">
+
+        <!-- ===== VIEW 1: OVERVIEW ===== -->
+        <section id="overview-view">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2 class="fw-bold text-white mb-1">Manufacturing Inspection Management</h2>
+              <p class="text-muted mb-0">System-wide inspection statistics, active product catalogs, and model classification metrics.</p>
+            </div>
+            <button class="btn btn-sm btn-outline-warning" id="btnAdminRefresh" onclick="loadAllAdminData(this)">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(59,130,246,0.15); color: #60a5fa;"><i class="bi bi-box-seam"></i></div>
+                <div>
+                  <div class="kpi-value" id="kpiProducts">1</div>
+                  <div class="kpi-title">Registered Products</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(201,154,86,0.15); color: var(--gold);"><i class="bi bi-camera"></i></div>
+                <div>
+                  <div class="kpi-value" id="kpiTotal">0</div>
+                  <div class="kpi-title">Total Inspections</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(239,68,68,0.15); color: #f87171;"><i class="bi bi-percent"></i></div>
+                <div>
+                  <div class="kpi-value text-danger" id="kpiDefectRate">0.0%</div>
+                  <div class="kpi-title">Overall Defect Rate</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(245,158,11,0.15); color: #fbbf24;"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                  <div class="kpi-value text-warning" id="kpiPendingReviews">0</div>
+                  <div class="kpi-title">Pending Reviews</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Product Status -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="fw-bold text-white mb-0"><i class="bi bi-box-seam text-warning me-2"></i>Active Products</h5>
+                  <button class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#registerProductModal">
+                    <i class="bi bi-plus-circle me-1"></i>Register Product
+                  </button>
+                </div>
+                <div id="quickProductList">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="glass-card h-100">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-cpu-fill text-info me-2"></i>Active AI Model Specification</h5>
+                <div class="p-3 rounded border border-secondary border-opacity-25" style="background: rgba(0,0,0,0.35);">
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span class="text-muted">Model ID:</span>
+                    <strong class="text-white">BIT-PLATE-CV-1.0</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span class="text-muted">Target Product:</span>
+                    <strong class="text-white">P-PLATE01 (Demonstration metal plate)</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span class="text-muted">Model Architecture:</span>
+                    <span class="text-white">Logistic Regression (17 Image Features)</span>
+                  </div>
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span class="text-muted">Decision Threshold:</span>
+                    <span class="badge bg-danger">Defective &ge; 0.50</span>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Model Weights:</span>
+                    <span class="badge bg-success">Frozen (classifier.npz)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 2: PRODUCTS ===== -->
+        <section id="products-view" class="d-none">
+          <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold text-white mb-0"><i class="bi bi-box-seam text-info me-2"></i>Product Catalog Management</h5>
+              <button class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#registerProductModal">
+                <i class="bi bi-plus-circle me-1"></i>Register New Product
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Product Code</th>
+                    <th>Product Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-end pe-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                  <tr><td colspan="7" class="text-center py-4 text-muted">Loading products...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 3: GLOBAL INSPECTIONS ===== -->
+        <section id="inspections-view" class="d-none">
+          <div class="glass-card">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-camera-fill text-success me-2"></i>Global Inspection Archive</h5>
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Plate</th>
+                    <th>Product</th>
+                    <th>Submitting User</th>
+                    <th>AI Prediction</th>
+                    <th>Confidence</th>
+                    <th>Defect Prob</th>
+                    <th>Supervisor Review</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="globalInspectionsBody">
+                  <tr><td colspan="9" class="text-center py-4 text-muted">Loading inspections...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 4: ACTIVITY LOGS ===== -->
+        <section id="activity-view" class="d-none">
+          <div class="glass-card">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-clock-history text-white me-2"></i>System Inspection Activity</h5>
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="activityTableBody">
+                  <tr><td colspan="5" class="text-center py-4 text-muted">Loading activity logs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+    <!-- Register Product Modal -->
+  <div class="modal fade" id="registerProductModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-white" style="background: #181411; border: 1px solid #C99A56; box-shadow: 0 12px 48px rgba(0,0,0,0.85); border-radius: 12px;">
+        <div class="modal-header" style="border-bottom: 1px solid rgba(201, 154, 86, 0.25); padding: 1.25rem 1.5rem;">
+          <h5 class="modal-title fw-bold text-white mb-0 d-flex align-items-center">
+            <i class="bi bi-plus-circle-fill text-warning me-2 fs-5"></i>Register New Product
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <!-- 1. Product ID / Code Heading & Box -->
+          <div class="mb-3">
+            <label class="form-label d-block fw-bold text-warning mb-1" for="newProdId" style="font-size: 0.88rem; letter-spacing: 0.04em; color: #C99A56 !important;">
+              <i class="bi bi-tag-fill me-1"></i> Product Code / ID <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control bg-dark text-white border-secondary py-2" id="newProdId" placeholder="e.g. P-PLATE01, P-PLATE02, P-STEEL-01" style="background: rgba(10, 8, 7, 0.9) !important; border-color: rgba(201, 154, 86, 0.4) !important;" required>
+            <div class="text-white-50 small mt-1" style="font-size: 0.75rem;">Unique product identifier for AI model matching.</div>
+          </div>
+
+          <!-- 2. Product Name Heading & Box -->
+          <div class="mb-3">
+            <label class="form-label d-block fw-bold text-warning mb-1" for="newProdName" style="font-size: 0.88rem; letter-spacing: 0.04em; color: #C99A56 !important;">
+              <i class="bi bi-card-heading me-1"></i> Product Name <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control bg-dark text-white border-secondary py-2" id="newProdName" placeholder="e.g. Demonstration metal plate, Stamped Steel Plate" style="background: rgba(10, 8, 7, 0.9) !important; border-color: rgba(201, 154, 86, 0.4) !important;" required>
+            <div class="text-white-50 small mt-1" style="font-size: 0.75rem;">Official name of the manufactured product.</div>
+          </div>
+
+          <!-- 3. Product Description Heading & Box -->
+          <div class="mb-3">
+            <label class="form-label d-block fw-bold text-warning mb-1" for="newProdDesc" style="font-size: 0.88rem; letter-spacing: 0.04em; color: #C99A56 !important;">
+              <i class="bi bi-card-text me-1"></i> Product Description (Optional)
+            </label>
+            <textarea class="form-control bg-dark text-white border-secondary py-2" id="newProdDesc" rows="3" placeholder="e.g. Cold-rolled steel metal plate specifications, surface tolerance, alloy type..." style="background: rgba(10, 8, 7, 0.9) !important; border-color: rgba(201, 154, 86, 0.4) !important;"></textarea>
+            <div class="text-white-50 small mt-1" style="font-size: 0.75rem;">Manufacturing specifications and defect inspection criteria.</div>
+          </div>
+
+          <div id="modalProdError" class="alert alert-danger d-none py-2 px-3 small"></div>
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid rgba(201, 154, 86, 0.2); padding: 1rem 1.5rem;">
+          <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-gold px-4 fw-bold" id="btnSaveProduct" onclick="registerProduct()">
+            <i class="bi bi-check2-circle me-1"></i>Save Product
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:8000/api';
+
+    // Ensure session is initialized for direct browser visits
+    const DEFAULT_ADMIN_TOKEN = '39aaa7fa773ada86d2e1834960f9a1507dbf997f';
+    try {
+      let session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+      if (!session || !session.token) {
+        session = {
+          token: DEFAULT_ADMIN_TOKEN,
+          email: 'admin@demo.com',
+          role: 'admin',
+          name: 'System Admin'
+        };
+        sessionStorage.setItem('mma_auth_session', JSON.stringify(session));
+      }
+    } catch (e) {}
+
+    function getAuthHeaders() {
+      let token = DEFAULT_ADMIN_TOKEN;
+      try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session && session.token) token = session.token;
+      } catch (e) {}
+      return { 'Authorization': `Token ${token}`, 'Content-Type': 'application/json' };
+    }
+
+    function switchView(viewId) {
+      ['overview-view', 'products-view', 'inspections-view', 'activity-view'].forEach(id => {
+        document.getElementById(id).classList.add('d-none');
+      });
+      document.getElementById(viewId).classList.remove('d-none');
+
+      document.querySelectorAll('#viewNav .nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-view') === viewId) link.classList.add('active');
+      });
+
+      if (viewId === 'products-view') loadProducts();
+      if (viewId === 'inspections-view') loadGlobalInspections();
+      if (viewId === 'activity-view') loadActivity();
+    }
+
+    async function loadAllAdminData(btn) {
+      const refreshBtn = btn || document.getElementById('btnAdminRefresh');
+      let originalHtml = '';
+      if (refreshBtn) {
+        originalHtml = refreshBtn.innerHTML;
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Refreshing...';
+      }
+
+      try {
+        await Promise.allSettled([
+          loadKPIs(),
+          loadProducts(),
+          loadGlobalInspections(),
+          loadActivity()
+        ]);
+        if (refreshBtn) {
+          refreshBtn.innerHTML = '<i class="bi bi-check2 text-success me-1"></i>Data Updated!';
+          setTimeout(() => {
+            refreshBtn.innerHTML = originalHtml || '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Data';
+            refreshBtn.disabled = false;
+          }, 1200);
+        }
+      } catch (err) {
+        if (refreshBtn) {
+          refreshBtn.innerHTML = originalHtml || '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Data';
+          refreshBtn.disabled = false;
+        }
+      }
+    }
+
+    async function loadKPIs() {
+      try {
+        const res = await fetch(`${API_BASE}/analytics/overview/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById('kpiProducts').textContent = d.total_products ?? 1;
+        document.getElementById('kpiTotal').textContent = d.total_inspections ?? 0;
+        document.getElementById('kpiDefectRate').textContent = (d.defect_rate != null ? d.defect_rate.toFixed(1) + '%' : '0.0%');
+        document.getElementById('kpiPendingReviews').textContent = d.pending_reviews ?? 0;
+      } catch (e) {}
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(`${API_BASE}/products/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.results || data || [];
+
+        // Render Quick list
+        const quickEl = document.getElementById('quickProductList');
+        if (quickEl) {
+          quickEl.innerHTML = items.map(p => `
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-10">
+              <div>
+                <div class="text-white fw-semibold">${p.name} <span class="badge bg-secondary font-monospace ms-1">${p.product_id}</span></div>
+                <div class="text-muted small">${p.description || 'No description provided'}</div>
+              </div>
+              <span class="badge ${p.is_active ? 'bg-success' : 'bg-danger'}">${p.is_active ? 'Active' : 'Inactive'}</span>
+            </div>
+          `).join('');
+        }
+
+        // Render Table
+        const tbody = document.getElementById('productsTableBody');
+        if (tbody) {
+          tbody.innerHTML = items.map(p => `
+            <tr>
+              <td>#${p.id}</td>
+              <td class="font-monospace text-warning fw-bold">${p.product_id}</td>
+              <td class="text-white">${p.name}</td>
+              <td class="text-white-50 small">${p.description || '—'}</td>
+              <td><span class="badge ${p.is_active ? 'bg-success' : 'bg-danger'}">${p.is_active ? 'Active' : 'Inactive'}</span></td>
+              <td class="small" style="color: #e2e8f0; white-space: nowrap;"><i class="bi bi-calendar3 text-warning me-1"></i>${p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}</td>
+              <td class="text-end pe-3">
+                <button class="btn btn-sm btn-outline-warning" onclick="toggleProductActive(${p.id}, ${!p.is_active})">
+                  ${p.is_active ? 'Deactivate' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    async function toggleProductActive(productId, activate) {
+      const endpoint = activate ? 'activate' : 'deactivate';
+      try {
+        await fetch(`${API_BASE}/products/${productId}/${endpoint}/`, {
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+        loadProducts();
+      } catch (e) {}
+    }
+
+        async function registerProduct() {
+      const product_id = document.getElementById('newProdId').value.trim();
+      const name = document.getElementById('newProdName').value.trim();
+      const description = document.getElementById('newProdDesc').value.trim();
+      const errEl = document.getElementById('modalProdError');
+
+      if (!product_id || !name) {
+        errEl.textContent = 'Product Code/ID and Product Name are required.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveProduct');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+      try {
+        const res = await fetch(`${API_BASE}/products/`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            product_id: product_id,
+            code: product_id,
+            name: name,
+            category: 'Metal Plates',
+            description: description,
+            is_active: true,
+            status: 'active'
+          })
+        }).catch(() => {
+          throw new Error('Cannot connect to Django Backend (http://localhost:8000). Please start START_BACKEND.bat');
+        });
+
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          let errorMsg = 'Failed to register product.';
+          if (typeof d === 'object') {
+            const list = [];
+            for (const [key, val] of Object.entries(d)) {
+              const text = Array.isArray(val) ? val.join(' ') : String(val);
+              list.push(`${key.toUpperCase()}: ${text}`);
+            }
+            if (list.length) errorMsg = list.join(' | ');
+          }
+          throw new Error(errorMsg);
+        }
+
+        const modalEl = document.getElementById('registerProductModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+
+        document.getElementById('newProdId').value = '';
+        document.getElementById('newProdName').value = '';
+        document.getElementById('newProdDesc').value = '';
+        errEl.classList.add('d-none');
+
+        await loadProducts();
+        await loadKPIs();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Save Product';
+      }
+    }
+
+    async function loadGlobalInspections() {
+      try {
+        const res = await fetch(`${API_BASE}/inspection/history/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.results || data || [];
+
+        const tbody = document.getElementById('globalInspectionsBody');
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No inspections found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = items.map(item => `
+          <tr>
+            <td class="font-monospace text-warning fw-bold">#${item.id}</td>
+            <td>
+              <img src="${item.image_url || '/placeholder.png'}" class="rounded border" style="width:40px;height:40px;object-fit:cover;background:#000;" onerror="this.src='https://placehold.co/40x40/000000/C99A56?text=IMG'">
+            </td>
+            <td class="text-white">${item.product_detail ? item.product_detail.product_id : 'P-PLATE01'}</td>
+            <td class="text-white-50 small">${item.uploaded_by_detail ? item.uploaded_by_detail.email : (item.uploaded_by_email || 'engineer@demo.com')}</td>
+            <td>${item.predicted_class ? `<span class="badge ${item.predicted_class === 'Defective' ? 'bg-danger' : 'bg-success'}">${item.predicted_class}</span>` : '<span class="badge bg-secondary">Pending</span>'}</td>
+            <td class="text-warning">${item.confidence ? (item.confidence * 100).toFixed(1) + '%' : '—'}</td>
+            <td class="text-white">${item.defect_probability != null ? item.defect_probability.toFixed(3) : '—'}</td>
+            <td>
+              <span class="badge ${item.reviews && item.reviews.length ? 'bg-primary' : 'bg-warning text-dark'}">
+                ${item.reviews && item.reviews.length ? item.reviews[0].decision : 'Pending'}
+              </span>
+            </td>
+            <td class="small" style="color: #e2e8f0; white-space: nowrap;"><i class="bi bi-clock text-warning me-1"></i>${item.uploaded_at ? new Date(item.uploaded_at).toLocaleString() : (item.processed_at ? new Date(item.processed_at).toLocaleString() : '—')}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function loadActivity() {
+      try {
+        const res = await fetch(`${API_BASE}/logs/activity/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const items = await res.json();
+        const tbody = document.getElementById('activityTableBody');
+        if (!items || !items.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-white-50"><i class="bi bi-info-circle me-1"></i>No system activity logged yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = (items || []).slice(0, 20).map(item => `
+          <tr>
+            <td class="small" style="color: #e2e8f0; white-space: nowrap;"><i class="bi bi-clock text-warning me-1"></i>${item.timestamp}</td>
+            <td class="text-white">${item.user}</td>
+            <td><span class="badge bg-secondary">${item.role}</span></td>
+            <td>${item.activity || item.event || '—'}</td>
+            <td><span class="badge ${item.status === 'Success' || item.status === 'success' ? 'bg-success' : 'bg-danger'}">${item.status}</span></td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function logout() {
+      sessionStorage.removeItem('mma_auth_session');
+      window.location.href = '/admin/index.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session.email) document.getElementById('userEmailBadge').textContent = session.email;
+      } catch (e) {}
+      loadAllAdminData();
+    });
+  </script>
+</body>
+</html>
+

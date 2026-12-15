@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebar();
     initModuleNavigation();
     initOverviewStats();
+    initPhase2OverviewKPIs();
     initActivityLogs();
     initUserManagement();
     initProductTypes();
@@ -206,6 +207,57 @@ async function initOverviewStats() {
     }
 }
 
+
+/**
+ * Phase 2 Overview KPI loader — loads inspection stats into the Overview section
+ */
+async function initPhase2OverviewKPIs() {
+    const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+    try {
+        const data = await apiFetch('/analytics/overview/');
+        setEl('ov2-total-inspections', data.total_inspections ?? 0);
+        setEl('ov2-normal', data.normal_count ?? 0);
+        setEl('ov2-defective', data.defective_count ?? 0);
+        setEl('ov2-pending-reviews', data.pending_reviews ?? 0);
+        setEl('ov2-reviews-badge', data.pending_reviews ?? 0);
+    } catch (e) {
+        setEl('ov2-total-inspections', '0');
+        setEl('ov2-normal', '0');
+        setEl('ov2-defective', '0');
+        setEl('ov2-pending-reviews', '0');
+        setEl('ov2-reviews-badge', '0');
+        console.warn('[Phase2 Overview] Could not load inspection stats:', e);
+    }
+
+    // Load pending reviews quick list
+    try {
+        const reviews = await apiFetch('/supervisor/inspections/');
+        const list = document.getElementById('ov2-pending-reviews-list');
+        if (!list) return;
+        const items = (reviews.results || reviews || []).slice(0, 4);
+        if (!items.length) {
+            list.innerHTML = '<div class="text-center py-4 text-muted small"><i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>No pending reviews</div>';
+            return;
+        }
+        list.innerHTML = items.map(r => `
+            <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-opacity-10" style="border-color:rgba(201,154,86,0.15)!important">
+                <div>
+                    <div class="text-white small fw-semibold">${r.product_name || r.product?.name || 'Inspection #' + r.id}</div>
+                    <div class="text-muted" style="font-size:0.76rem">
+                        <span class="badge ${r.ai_prediction === 'Defective' ? 'bg-danger' : 'bg-success'} me-2" style="font-size:0.7rem">${r.ai_prediction || 'Unknown'}</span>
+                        ${r.engineer_name || r.uploaded_by?.email || ''}
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-warning btn-sm px-2 py-1" style="font-size:0.75rem"
+                    onclick="document.querySelector('[data-module=\'reviews\']').click()">
+                    Review
+                </button>
+            </div>`).join('');
+    } catch(e) {
+        console.warn('[Phase2 Overview] Could not load pending reviews:', e);
+    }
+}
 /**
  * Activity Logs Module with Live Search and Filtering
  */
@@ -220,13 +272,13 @@ async function initActivityLogs() {
             user: l.user || 'system',
             role: (l.role || 'SYSTEM').toUpperCase(),
             event: l.activity || '',
-            target: l.related_machine || l.related_manual || '—',
+            target: l.related_machine || l.related_manual || 'â€”',
             status: l.status || 'Success'
         }));
     } catch (e) {
         console.warn('[ActivityLogs] Using demo fallback:', e);
         activityLogsData = [
-            { time: new Date().toLocaleString(), user: 'admin@example.com', role: 'ADMIN', event: 'System Startup — Backend Connected', target: 'ALL', status: 'Success' },
+            { time: new Date().toLocaleString(), user: 'admin@example.com', role: 'ADMIN', event: 'System Startup â€” Backend Connected', target: 'ALL', status: 'Success' },
             { time: new Date().toLocaleString(), user: 'engineer@example.com', role: 'ENGINEER', event: 'RAG Query: HP-200 E17 Alarm', target: 'M-HP200', status: 'Success' },
         ];
     }
@@ -506,21 +558,21 @@ async function initKnowledgeBaseSearch() {
 
                 if (resultsContainer) {
                     if (data.status === 'insufficient_evidence') {
-                        resultsContainer.innerHTML = `<div class="alert alert-warning mt-3"><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>No matching chunks found</strong> for <code>${selectedMachine}</code> — no indexed manual covers this query.</div>`;
+                        resultsContainer.innerHTML = `<div class="alert alert-warning mt-3"><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>No matching chunks found</strong> for <code>${selectedMachine}</code> â€” no indexed manual covers this query.</div>`;
                     } else {
                         const src = data.source || {};
                         resultsContainer.innerHTML = `
                             <div class="alert alert-dark border border-info border-opacity-50 p-3 rounded-3 mt-3">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="badge bg-success-subtle text-success border border-success border-opacity-25">
-                                        <i class="bi bi-shield-check me-1"></i>Qdrant RAG — Machine-Isolated Retrieval
+                                        <i class="bi bi-shield-check me-1"></i>Qdrant RAG â€” Machine-Isolated Retrieval
                                     </span>
-                                    <span class="text-cyan small font-monospace">Confidence: ${data.confidence || '—'}</span>
+                                    <span class="text-cyan small font-monospace">Confidence: ${data.confidence || 'â€”'}</span>
                                 </div>
                                 <h6 class="text-white fw-bold mb-1">
                                     <i class="bi bi-file-earmark-pdf text-danger me-1"></i>${data.title || 'Manual Match'}
                                 </h6>
-                                <p class="text-white-50 small mb-2">Source: <strong class="text-white">${src.manual_name || '—'}</strong> ${src.revision || ''} · ${src.page_number || ''}</p>
+                                <p class="text-white-50 small mb-2">Source: <strong class="text-white">${src.manual_name || 'â€”'}</strong> ${src.revision || ''} Â· ${src.page_number || ''}</p>
                                 <div class="text-white small">${data.answer_html || ''}</div>
                                 <div class="d-flex gap-2 mt-2">
                                     <span class="badge bg-dark text-white border border-secondary" style="font-size:0.7rem;">Vector Dim: 768 (nomic-embed-text)</span>
@@ -546,12 +598,12 @@ async function initSettingsStatus() {
     const qdrantStatus = document.getElementById('settings-qdrant-status');
     const pipelineStatus = document.getElementById('settings-pipeline-status');
 
-    if (dbStatus) dbStatus.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Connected (MySQL · Django ORM)</span>';
+    if (dbStatus) dbStatus.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Connected (MySQL Â· Django ORM)</span>';
 
     // Live Qdrant status check
     try {
         const kb = await apiFetch('/ai/knowledge-base/status/');
-        if (qdrantStatus) qdrantStatus.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Online — ${kb.points_count} chunks · ${kb.collection_name}</span>`;
+        if (qdrantStatus) qdrantStatus.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Online â€” ${kb.points_count} chunks Â· ${kb.collection_name}</span>`;
     } catch(e) {
         if (qdrantStatus) qdrantStatus.innerHTML = '<span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i>Qdrant not reachable</span>';
     }
@@ -559,7 +611,7 @@ async function initSettingsStatus() {
     // Live AI pipeline status
     try {
         const pipe = await apiFetch('/ai/pipeline/status/');
-        if (pipelineStatus) pipelineStatus.innerHTML = `<span class="badge bg-success"><i class="bi bi-cpu-fill me-1"></i>${pipe.llm_model} via Ollama · Embeddings: ${pipe.embedding_model}</span>`;
+        if (pipelineStatus) pipelineStatus.innerHTML = `<span class="badge bg-success"><i class="bi bi-cpu-fill me-1"></i>${pipe.llm_model} via Ollama Â· Embeddings: ${pipe.embedding_model}</span>`;
     } catch(e) {
         if (pipelineStatus) pipelineStatus.innerHTML = '<span class="badge bg-secondary"><i class="bi bi-cpu me-1"></i>Ollama / gemma:2b</span>';
     }
@@ -927,4 +979,16 @@ const KnowledgeGapAdmin = {
     }
 };
 
+
+// =============================================================================
+// Phase 2 – Admin Dashboard Module Wiring (added by Lisha)
+// =============================================================================
+document.addEventListener('DOMContentLoaded', function() {
+    // Wire the legacy product-types sidebar link to the new products module
+    const legacyProdTypesLink = document.querySelector('[data-module="product-types"]');
+    if (legacyProdTypesLink) {
+        legacyProdTypesLink.setAttribute('data-module', 'products');
+        legacyProdTypesLink.setAttribute('href', '#products');
+    }
+});
 window.KnowledgeGapAdmin = KnowledgeGapAdmin;

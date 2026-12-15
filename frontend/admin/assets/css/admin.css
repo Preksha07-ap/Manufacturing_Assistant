@@ -84,6 +84,9 @@
     border-spacing: 0;
     color: var(--lux-text-cream);
     font-size: 0.88rem;
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: transparent;
+    --bs-table-hover-bg: rgba(201, 154, 86, 0.05);
 }
 
 .table-glass thead th {
@@ -103,6 +106,10 @@
     border-bottom: 1px solid rgba(201, 154, 86, 0.06) !important;
     vertical-align: middle;
     color: var(--lux-text-cream) !important;
+}
+
+.table-glass tbody tr {
+    background: transparent !important;
 }
 
 .table-glass tbody tr:hover td {
@@ -516,3 +523,188 @@ table td,
         padding: 0.75rem 0.85rem !important;
     }
 }
+
+/* =============================================================================
+   PHASE 2 – Admin Dashboard Extensions (Lisha)
+   Quality Inspection, Products, Analytics, Reviews
+   ============================================================================= */
+
+/* -- Status Pills: Phase 2 extensions --------------------------------------- */
+.status-pill.status-active {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+.status-pill.status-pending {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.status-pill.status-completed {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* -- Inspection result badges ----------------------------------------------- */
+.badge-result {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.badge-normal {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.15);
+}
+.badge-defective {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.15);
+}
+
+/* -- Confidence bar -------------------------------------------------------- */
+.confidence-bar-wrap {
+    width: 80px;
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+.confidence-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+}
+
+/* -- Inspection image thumbnail -------------------------------------------- */
+.insp-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* -- Batch image grid ------------------------------------------------------ */
+.batch-images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 0.75rem;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+.batch-image-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    overflow: hidden;
+    text-align: center;
+}
+.batch-image-card img {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+}
+.batch-image-meta {
+    padding: 0.3rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* -- Analytics chart containers -------------------------------------------- */
+.chart-container {
+    position: relative;
+    height: 260px;
+    width: 100%;
+}
+.chart-container-sm {
+    position: relative;
+    height: 200px;
+    width: 100%;
+}
+
+/* -- Phase 2 KPI row ------------------------------------------------------- */
+.kpi-row-phase2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.kpi-card-phase2 {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201, 154, 86, 0.2);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    cursor: default;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.kpi-card-phase2:hover {
+    border-color: rgba(201, 154, 86, 0.45);
+    box-shadow: 0 0 18px rgba(201, 154, 86, 0.1);
+}
+.kpi-card-phase2 .kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--lux-text-muted, #a89060);
+}
+.kpi-card-phase2 .kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #F5EBE0;
+    line-height: 1.1;
+}
+.kpi-card-phase2 .kpi-icon {
+    font-size: 1.1rem;
+    color: var(--lux-gold, #C99A56);
+    margin-bottom: 0.2rem;
+}
+
+/* -- Phase 2 sidebar nav --------------------------------------------------- */
+.nav-section-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(168, 144, 96, 0.55);
+    padding: 0 0.75rem 0.35rem;
+    margin-top: 0.5rem;
+}
+
+/* -- Table row faded for inactive ------------------------------------------ */
+.opacity-60 { opacity: 0.6; }
+
+/* -- Review decision pills ------------------------------------------------- */
+.status-pill.status-approved  { background: rgba(34,197,94,0.12);  color:#4ade80; border:1px solid rgba(34,197,94,0.3); }
+.status-pill.status-rejected  { background: rgba(239,68,68,0.12);  color:#f87171; border:1px solid rgba(239,68,68,0.3); }
+.status-pill.status-needs     { background: rgba(139,92,246,0.12); color:#a78bfa; border:1px solid rgba(139,92,246,0.3); }
+
+/* -- Toast animation ------------------------------------------------------- */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* -- Pagination dark theme ------------------------------------------------- */
+.page-link {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.12);
+    color: #a89060;
+}
+.page-link:hover { background: rgba(201,154,86,0.15); color: #F5EBE0; border-color: rgba(201,154,86,0.3); }
+.page-item.active .page-link { background: rgba(201,154,86,0.3); border-color: #C99A56; color: #F5EBE0; }
+.page-item.disabled .page-link { opacity: 0.35; }

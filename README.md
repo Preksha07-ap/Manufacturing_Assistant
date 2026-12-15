@@ -90,13 +90,13 @@ ollama list
 
 ### Terminal 3 — Django Backend API (Port 8000)
 ```powershell
-cd "e:\MRIT\hackathon - Copy\manufacturing-assistant"
+# From the project root:
 .venv\Scripts\python.exe backend/manage.py runserver 8000
 ```
 
 ### Terminal 4 — Frontend Dev Server (Port 3000)
 ```powershell
-cd "e:\MRIT\hackathon - Copy\manufacturing-assistant\frontend"
+cd frontend
 python serve.py 3000
 ```
 

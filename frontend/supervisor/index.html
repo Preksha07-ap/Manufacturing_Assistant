@@ -166,7 +166,12 @@
           <span class="unified-status-dot dot-success"></span>
           <span>Shift 1 (06:00 - 14:00)</span>
           <span id="liveClock" class="telemetry-code ms-1">--:--:--</span>
-        </div>
+        
+        <a href="/phase2/supervisor/index.html" class="btn btn-sm btn-outline-warning ms-3 d-none d-lg-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+          <i class="bi bi-camera-fill text-warning"></i>
+          <span>Phase 2 Quality Control &rarr;</span>
+        </a>
+</div>
       </div>
 
       <!-- Right Nav: Actions, User Pill, Sign Out -->
@@ -458,29 +463,42 @@
     <div class="card shadow-sm border-0">
       <div class="card-header border-bottom p-0">
         <ul class="nav nav-tabs card-header-tabs mx-3 mt-1" id="supervisorTabs" role="tablist">
+          <!-- Phase 2 AI Inspection Tabs (Primary) -->
           <li class="nav-item" role="presentation">
-            <button class="nav-link active py-2 fw-semibold" id="floor-tab" data-bs-toggle="tab" data-bs-target="#floor-pane" type="button" role="tab">
+            <button class="nav-link active py-2 fw-semibold position-relative" id="inspection-review-tab" data-bs-toggle="tab" data-bs-target="#inspection-review-pane" type="button" role="tab">
+              <i class="bi bi-clipboard2-check-fill me-1 text-warning"></i> AI Inspection Review
+              <span class="badge bg-warning text-dark ms-1" id="pendingReviewBadge">0</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold" id="review-history-tab" data-bs-toggle="tab" data-bs-target="#review-history-pane" type="button" role="tab">
+              <i class="bi bi-clock-history me-1 text-info"></i> Review History
+            </button>
+          </li>
+          <!-- Phase 1 Operations Tabs (Secondary) -->
+          <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold text-muted" id="floor-tab" data-bs-toggle="tab" data-bs-target="#floor-pane" type="button" role="tab">
               <i class="bi bi-grid-3x3-gap-fill me-1"></i> Floor Telemetry & Assets
             </button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link py-2 fw-semibold position-relative" id="incidents-tab" data-bs-toggle="tab" data-bs-target="#incidents-pane" type="button" role="tab">
+            <button class="nav-link py-2 fw-semibold text-muted position-relative" id="incidents-tab" data-bs-toggle="tab" data-bs-target="#incidents-pane" type="button" role="tab">
               <i class="bi bi-exclamation-octagon-fill me-1"></i> Maintenance & Sign-offs
               <span class="badge bg-danger ms-1">3</span>
             </button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link py-2 fw-semibold" id="rag-tab" data-bs-toggle="tab" data-bs-target="#rag-pane" type="button" role="tab">
+            <button class="nav-link py-2 fw-semibold text-muted" id="rag-tab" data-bs-toggle="tab" data-bs-target="#rag-pane" type="button" role="tab">
               <i class="bi bi-journal-code me-1"></i> AI Queries & Manual Indexing
             </button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link py-2 fw-semibold" id="shift-tab" data-bs-toggle="tab" data-bs-target="#shift-pane" type="button" role="tab">
+            <button class="nav-link py-2 fw-semibold text-muted" id="shift-tab" data-bs-toggle="tab" data-bs-target="#shift-pane" type="button" role="tab">
               <i class="bi bi-card-checklist me-1"></i> Shift Handover & Logs
             </button>
           </li>
-                  <li class="nav-item" role="presentation">
-            <button class="nav-link py-2 fw-semibold position-relative" id="knowledge-gaps-tab" data-bs-toggle="tab" data-bs-target="#knowledge-gaps-pane" type="button" role="tab">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link py-2 fw-semibold text-muted position-relative" id="knowledge-gaps-tab" data-bs-toggle="tab" data-bs-target="#knowledge-gaps-pane" type="button" role="tab">
               <i class="bi bi-journal-arrow-up me-1 text-warning"></i> Knowledge Gap Requests
               <span class="badge bg-warning text-dark ms-1" id="tabGapRequestsBadge">3</span>
             </button>
@@ -492,7 +510,7 @@
         <div class="tab-content" id="supervisorTabsContent">
           
           <!-- TAB 1: FLOOR TELEMETRY & ASSETS -->
-          <div class="tab-pane fade show active" id="floor-pane" role="tabpanel">
+          <div class="tab-pane fade" id="floor-pane" role="tabpanel">
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
               <div class="d-flex align-items-center gap-2">
                 <span class="small text-muted fw-bold">Filter by Status:</span>
@@ -525,7 +543,7 @@
                     <div class="machine-telemetry-box p-2 rounded small mb-3">
                       <div class="d-flex justify-content-between mb-1">
                         <span class="text-muted">Spindle Temp:</span>
-                        <strong class="text-danger">78.4 °C (High)</strong>
+                        <strong class="text-danger">78.4 Â°C (High)</strong>
                       </div>
                       <div class="d-flex justify-content-between mb-1">
                         <span class="text-muted">Vibration:</span>
@@ -602,7 +620,7 @@
                       </div>
                       <div class="d-flex justify-content-between mb-1">
                         <span class="text-muted">Joint Temp:</span>
-                        <strong class="text-success">44.3 °C</strong>
+                        <strong class="text-success">44.3 Â°C</strong>
                       </div>
                       <div class="d-flex justify-content-between">
                         <span class="text-muted">Safety Enclosure:</span>
@@ -684,7 +702,7 @@
                     <td>Alex Rivera</td>
                     <td><span class="badge bg-danger">Critical</span></td>
                     <td>
-                      <div>Spindle bearing thermal spike (78.4°C). Error code E-304.</div>
+                      <div>Spindle bearing thermal spike (78.4Â°C). Error code E-304.</div>
                       <small class="text-muted">Copilot Advice: Coolant circuit flush & 25 min idle pause.</small>
                     </td>
                     <td>12 mins ago</td>
@@ -888,6 +906,170 @@
             </div>
           </div>
 
+
+          <!-- ============================================================
+               TAB PANE: AI INSPECTION REVIEW (Phase 2)
+               ============================================================ -->
+          <div class="tab-pane fade show active" id="inspection-review-pane" role="tabpanel">
+
+            <!-- Review KPI Row -->
+            <div class="row g-3 mb-3">
+              <div class="col-6 col-md-3">
+                <div class="stat-card-wave text-center p-3">
+                  <div class="stat-number text-warning" id="svKpiPending">—</div>
+                  <div class="stat-label text-muted small">Pending Reviews</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-card-wave text-center p-3">
+                  <div class="stat-number text-success" id="svKpiApproved">—</div>
+                  <div class="stat-label text-muted small">Approved</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-card-wave text-center p-3">
+                  <div class="stat-number text-danger" id="svKpiRejected">—</div>
+                  <div class="stat-label text-muted small">Rejected</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-card-wave text-center p-3">
+                  <div class="stat-number text-info" id="svKpiNeeds">—</div>
+                  <div class="stat-label text-muted small">Needs Further</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="d-flex flex-wrap gap-2 mb-3 align-items-end">
+              <div>
+                <label class="form-label small text-muted mb-1">From</label>
+                <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary" id="rvFromDate">
+              </div>
+              <div>
+                <label class="form-label small text-muted mb-1">To</label>
+                <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary" id="rvToDate">
+              </div>
+              <div class="align-self-end">
+                <button class="btn btn-sm btn-outline-secondary" id="rvFilterBtn">
+                  <i class="bi bi-funnel-fill me-1"></i>Filter
+                </button>
+              </div>
+              <div class="ms-auto align-self-end">
+                <button class="btn btn-sm btn-outline-info" id="rvRefreshBtn">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+              </div>
+            </div>
+
+            <!-- Pending Queue Table -->
+            <div class="card border-0 shadow-sm">
+              <div class="card-header py-2 px-3">
+                <h6 class="mb-0 fw-semibold small text-white">
+                  <i class="bi bi-hourglass-split me-2 text-warning"></i>Pending Inspection Reviews
+                </h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover table-borderless mb-0 align-middle small">
+                    <thead class="border-bottom border-secondary border-opacity-25">
+                      <tr class="text-white-50 text-uppercase" style="font-size:0.73rem;">
+                        <th class="px-3">ID</th>
+                        <th>File</th>
+                        <th>Product</th>
+                        <th>AI Result</th>
+                        <th>Confidence</th>
+                        <th>Submitted By</th>
+                        <th>Date</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="rvQueueTableBody">
+                      <tr><td colspan="8" class="text-center text-white-50 py-4"><span class="spinner-border spinner-border-sm"></span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center py-2 px-3 border-top border-secondary border-opacity-25">
+                <button class="btn btn-sm btn-outline-secondary" id="rvPrevBtn" disabled>
+                  <i class="bi bi-chevron-left"></i> Prev
+                </button>
+                <span id="rvPagination" class="text-muted small"></span>
+                <button class="btn btn-sm btn-outline-secondary" id="rvNextBtn" disabled>
+                  Next <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div><!-- /inspection-review-pane -->
+
+          <!-- ============================================================
+               TAB PANE: REVIEW HISTORY (Phase 2)
+               ============================================================ -->
+          <div class="tab-pane fade" id="review-history-pane" role="tabpanel">
+
+            <!-- Filters -->
+            <div class="d-flex flex-wrap gap-2 mb-3 align-items-end">
+              <div>
+                <label class="form-label small text-muted mb-1">Decision</label>
+                <select class="form-select form-select-sm bg-dark text-white border-secondary" id="rhDecisionFilter" style="min-width:160px;">
+                  <option value="">All Decisions</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="needs_further_inspection">Needs Further</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label small text-muted mb-1">From</label>
+                <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary" id="rhFromDate">
+              </div>
+              <div>
+                <label class="form-label small text-muted mb-1">To</label>
+                <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary" id="rhToDate">
+              </div>
+              <div class="align-self-end">
+                <button class="btn btn-sm btn-outline-secondary" id="rhFilterBtn">
+                  <i class="bi bi-funnel-fill me-1"></i>Filter
+                </button>
+              </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+              <div class="card-header py-2 px-3">
+                <h6 class="mb-0 fw-semibold small text-white">
+                  <i class="bi bi-clock-history me-2 text-info"></i>Review History
+                </h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover table-borderless mb-0 align-middle small">
+                    <thead class="border-bottom border-secondary border-opacity-25">
+                      <tr class="text-white-50 text-uppercase" style="font-size:0.73rem;">
+                        <th class="px-3">Review ID</th>
+                        <th>Inspection ID</th>
+                        <th>File</th>
+                        <th>AI Result</th>
+                        <th>Decision</th>
+                        <th>Comments</th>
+                        <th>Reviewed At</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rhTableBody">
+                      <tr><td colspan="7" class="text-center text-white-50 py-4"><span class="spinner-border spinner-border-sm"></span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center py-2 px-3 border-top border-secondary border-opacity-25">
+                <button class="btn btn-sm btn-outline-secondary" id="rhPrevBtn" disabled>
+                  <i class="bi bi-chevron-left"></i> Prev
+                </button>
+                <span id="rhPagination" class="text-muted small"></span>
+                <button class="btn btn-sm btn-outline-secondary" id="rhNextBtn" disabled>
+                  Next <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div><!-- /review-history-pane -->
         </div>
       </div>
     </div>
@@ -1007,7 +1189,7 @@
                 </div>
                 <div class="d-flex justify-content-between py-1 border-bottom">
                   <span class="text-muted small">Current Temperature:</span>
-                  <span id="detailTemp" class="fw-bold small">45 °C</span>
+                  <span id="detailTemp" class="fw-bold small">45 Â°C</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 border-bottom">
                   <span class="text-muted small">Rotational Speed:</span>
@@ -1060,6 +1242,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Custom JS -->
   <script src="assets/js/script.js"></script>
+  <!-- Phase 2 Review -->
+  <script src="assets/js/phase2-review.js"></script>
   <!-- ============================================================
        MODAL 1: SUPERVISOR REQUEST DETAILS MODAL
        ============================================================ -->
@@ -1255,6 +1439,29 @@
 
   <!-- Knowledge Gap Workflow Shared Library -->
   <script src="../assets/js/knowledge-gap-workflow.js"></script>
+
+  <!-- Inspection Review Modal (Phase 2) -->
+  <div class="modal fade" id="rvDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark border border-secondary border-opacity-25">
+        <div class="modal-header border-bottom border-secondary border-opacity-25">
+          <h5 class="modal-title text-white fw-semibold fs-6">
+            <i class="bi bi-clipboard2-check-fill me-2 text-info"></i>Review Inspection
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="rvDetailModalBody">
+          <div class="text-center py-4"><span class="spinner-border"></span></div>
+        </div>
+        <div class="modal-footer border-top border-secondary border-opacity-25" id="rvDetailModalFooter">
+          <button type="button" class="btn btn-secondary-glass" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary-glass" id="rvSubmitBtn" disabled>
+            <i class="bi bi-send-fill me-2"></i>Submit Review
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
-

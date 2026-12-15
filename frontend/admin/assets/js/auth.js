@@ -20,9 +20,9 @@ const AUTH_CONFIG = {
 
     // Role-based redirect destinations upon successful backend authorization
     ROLE_REDIRECTS: {
-        admin: 'pages/dashboard.html',
-        engineer: '../engineer/index.html',
-        supervisor: '../supervisor/index.html'
+        admin: '/phase2/admin/index.html',
+        engineer: '/phase2/engineer/index.html',
+        supervisor: '/phase2/supervisor/index.html'
     },
 
     // Session storage key for authenticated token and user details

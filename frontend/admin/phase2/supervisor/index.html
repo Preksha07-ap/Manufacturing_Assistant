@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quality Control &amp; Inspection Monitoring | Supervisor Workspace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --bg-darkest: #0B0908;
+      --card-bg: rgba(26, 21, 18, 0.85);
+      --panel-bg: rgba(30, 24, 20, 0.92);
+      --gold: #C99A56;
+      --gold-hover: #DFAC6C;
+      --border-color: rgba(201, 154, 86, 0.2);
+      --text-white: #FFFFFF;
+      --text-cream: #F0E7DD;
+      --text-muted: #9E8E81;
+    }
+    body {
+      background-color: var(--bg-darkest);
+      color: var(--text-cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.75rem;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+    .brand-badge {
+      background: rgba(201, 154, 86, 0.15);
+      color: var(--gold);
+      border: 1px solid var(--border-color);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+    .sidebar {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      min-height: calc(100vh - 61px);
+      padding: 1.5rem 1rem;
+    }
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      padding-left: 0.5rem;
+    }
+    .nav-pills .nav-link {
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+      margin-bottom: 0.35rem;
+    }
+    .nav-pills .nav-link:hover {
+      color: var(--text-white);
+      background: rgba(201, 154, 86, 0.1);
+    }
+    .nav-pills .nav-link.active {
+      color: var(--text-white);
+      background: rgba(201, 154, 86, 0.25);
+      border: 1px solid var(--gold);
+    }
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-white);
+      line-height: 1.1;
+    }
+    .kpi-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #000;
+      font-weight: 600;
+      border: none;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+    }
+    .btn-gold:hover {
+      background: var(--gold-hover);
+      color: #000;
+    }
+    .table-dark-custom {
+      --bs-table-bg: transparent;
+      --bs-table-hover-bg: rgba(201, 154, 86, 0.05);
+      color: var(--text-cream);
+    }
+    .table-dark-custom th {
+      border-bottom: 1px solid rgba(201, 154, 86, 0.2);
+      color: var(--gold);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .table-dark-custom td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-shield-check text-warning fs-4"></i>
+      <div class="brand-title">Manufacturing Assistant</div>
+      <span class="brand-badge"><i class="bi bi-clipboard2-check-fill me-1"></i>PHASE 2 QUALITY CONTROL</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2 text-muted small">
+        <i class="bi bi-person-badge text-warning"></i>
+        <span>Supervisor:</span>
+        <strong class="text-white" id="userEmailBadge">supervisor@demo.com</strong>
+      </div>
+      <a href="/admin/index.html" class="btn btn-sm btn-outline-danger" onclick="logout()">
+        <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+      </a>
+    </div>
+  </header>
+
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 sidebar">
+        <div class="nav-label">Inspection Governance</div>
+        <div class="nav nav-pills flex-column mb-4" id="viewNav">
+          <button class="nav-link active text-start" data-view="queue-view" onclick="switchView('queue-view')">
+            <i class="bi bi-clipboard2-check-fill text-warning"></i>
+            <span>Review Queue</span>
+            <span class="badge bg-warning text-dark ms-auto" id="pendingBadge">0</span>
+          </button>
+          <button class="nav-link text-start" data-view="history-view" onclick="switchView('history-view')">
+            <i class="bi bi-clock-history text-info"></i>
+            <span>Review History</span>
+          </button>
+          <button class="nav-link text-start" data-view="analytics-view" onclick="switchView('analytics-view')">
+            <i class="bi bi-bar-chart-fill text-success"></i>
+            <span>Inspection Analytics</span>
+          </button>
+        </div>
+
+        <div class="nav-label">Governance Contract</div>
+        <div class="p-2 mb-4 rounded border border-warning border-opacity-25" style="background: rgba(201,154,86,0.06); font-size:0.78rem;">
+          <div class="text-white fw-bold mb-1"><i class="bi bi-shield-lock me-1 text-warning"></i>Human-in-the-Loop</div>
+          <div class="text-muted">Original AI outputs are <strong>immutable</strong>.</div>
+          <div class="text-muted mt-1">Supervisor reviews are stored in a separate audit model with reviewer timestamp &amp; comments.</div>
+        </div>
+
+        <div class="nav-label">Phase 1 Archive</div>
+        <a href="/supervisor/index.html#floor-pane" class="btn btn-outline-secondary btn-sm w-100 text-start" style="font-size:0.75rem;">
+          <i class="bi bi-cpu me-1"></i> Phase 1 Floor Telemetry
+        </a>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 col-lg-10 p-4">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="fw-bold text-white mb-1">Quality Control &amp; Inspection Monitoring</h2>
+            <p class="text-muted mb-0">Review metal plate defect predictions, confirm or correct AI classifications, and maintain supervisory audit trails.</p>
+          </div>
+          <button class="btn btn-sm btn-outline-warning" id="btnSupervisorRefresh" onclick="loadAllData(this)">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh All
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background: rgba(59,130,246,0.15); color: #60a5fa;"><i class="bi bi-camera"></i></div>
+              <div>
+                <div class="kpi-value" id="kpiTotal">0</div>
+                <div class="kpi-title">Total Inspections</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background: rgba(34,197,94,0.15); color: #4ade80;"><i class="bi bi-check-circle"></i></div>
+              <div>
+                <div class="kpi-value text-success" id="kpiNormal">0</div>
+                <div class="kpi-title">Normal Products</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background: rgba(239,68,68,0.15); color: #f87171;"><i class="bi bi-x-circle"></i></div>
+              <div>
+                <div class="kpi-value text-danger" id="kpiDefective">0</div>
+                <div class="kpi-title">Defective Products</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background: rgba(245,158,11,0.15); color: #fbbf24;"><i class="bi bi-hourglass-split"></i></div>
+              <div>
+                <div class="kpi-value text-warning" id="kpiPending">0</div>
+                <div class="kpi-title">Pending Reviews</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW 1: REVIEW QUEUE ===== -->
+        <section id="queue-view">
+          <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold text-white mb-0">
+                <i class="bi bi-hourglass-split text-warning me-2"></i>Pending Supervisor Review Queue
+              </h5>
+              <span class="text-muted small">Inspections awaiting supervisory decision</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Plate Thumbnail</th>
+                    <th>Product</th>
+                    <th>Submitting Engineer</th>
+                    <th>AI Classification</th>
+                    <th>Confidence</th>
+                    <th>Submitted At</th>
+                    <th class="text-end pe-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="queueTableBody">
+                  <tr><td colspan="8" class="text-center py-4 text-muted">Loading pending reviews...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 2: REVIEW HISTORY ===== -->
+        <section id="history-view" class="d-none">
+          <div class="glass-card">
+            <h5 class="fw-bold text-white mb-3">
+              <i class="bi bi-journal-check text-info me-2"></i>Supervisor Audit Trail &amp; Decisions
+            </h5>
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Review #</th>
+                    <th>Inspection #</th>
+                    <th>Plate File</th>
+                    <th>Original AI</th>
+                    <th>Supervisor Decision</th>
+                    <th>Supervisor Comments</th>
+                    <th>Reviewer</th>
+                    <th>Reviewed At</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr><td colspan="8" class="text-center py-4 text-muted">Loading review history...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 3: ANALYTICS ===== -->
+        <section id="analytics-view" class="d-none">
+          <div class="glass-card">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-bar-chart-fill text-success me-2"></i>Quality Analytics &amp; Defect Metrics</h5>
+            <div class="row g-4 mb-4">
+              <div class="col-md-4">
+                <div class="p-3 rounded border border-secondary border-opacity-25" style="background: rgba(0,0,0,0.3);">
+                  <div class="text-muted small">Defect Rate</div>
+                  <div class="fw-bold fs-3 text-warning" id="anDefectRate">0.0%</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded border border-secondary border-opacity-25" style="background: rgba(0,0,0,0.3);">
+                  <div class="text-muted small">Reviewed Ratio</div>
+                  <div class="fw-bold fs-3 text-info" id="anReviewedRatio">0.0%</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded border border-secondary border-opacity-25" style="background: rgba(0,0,0,0.3);">
+                  <div class="text-muted small">Model Version</div>
+                  <div class="fw-bold fs-3 text-white">BIT-PLATE-CV-1.0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark border border-secondary text-white">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title"><i class="bi bi-clipboard2-check text-warning me-2"></i>Supervisor Decision: Inspection #<span id="modalInspId">1</span></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-4">
+            <!-- Left: Image & AI Prediction -->
+            <div class="col-md-5 text-center">
+              <img id="modalPlateImg" src="" alt="Plate" class="img-fluid rounded border mb-3" style="max-height: 220px; background: #000;">
+              <div class="p-2 rounded border border-secondary border-opacity-50 text-start small" style="background: rgba(0,0,0,0.4);">
+                <div class="text-muted">Original AI Output:</div>
+                <div class="fw-bold fs-5 mt-1" id="modalAiClass">Defective</div>
+                <div class="text-warning">Confidence: <span id="modalAiConfidence">100%</span></div>
+                <div class="text-muted mt-1" style="font-size:0.75rem;">(Model: BIT-PLATE-CV-1.0 &bull; Immutable)</div>
+              </div>
+            </div>
+
+            <!-- Right: Decision Options -->
+            <div class="col-md-7">
+              <h6 class="fw-bold text-white mb-2">Supervisory Action</h6>
+              <div class="mb-3">
+                <label class="form-label text-muted small">Select Decision:</label>
+                <div class="d-grid gap-2">
+                  <div class="form-check p-2 rounded border border-secondary border-opacity-25" style="background:rgba(0,0,0,0.2);">
+                    <input class="form-check-input ms-1" type="radio" name="decisionRadio" id="decApprove" value="approved" checked onchange="onDecisionRadioChanged()">
+                    <label class="form-check-label text-success fw-bold ms-2" for="decApprove">
+                      <i class="bi bi-check-circle-fill me-1"></i> Approve AI Prediction
+                    </label>
+                    <div class="text-muted small ps-4">Confirms AI classification is accurate.</div>
+                  </div>
+                  <div class="form-check p-2 rounded border border-secondary border-opacity-25" style="background:rgba(0,0,0,0.2);">
+                    <input class="form-check-input ms-1" type="radio" name="decisionRadio" id="decReject" value="rejected" onchange="onDecisionRadioChanged()">
+                    <label class="form-check-label text-danger fw-bold ms-2" for="decReject">
+                      <i class="bi bi-x-circle-fill me-1"></i> Reject &amp; Correct Prediction
+                    </label>
+                    <div class="text-muted small ps-4">Overrides AI finding (marks human correction).</div>
+                  </div>
+
+                  <!-- Dynamic Correction Selector -->
+                  <div id="correctionContainer" class="p-3 my-2 rounded border border-warning border-opacity-50" style="background: rgba(201, 154, 86, 0.12); display: none;">
+                    <label class="form-label text-warning small fw-bold mb-2">
+                      <i class="bi bi-arrow-left-right me-1"></i> Change Product Classification To:
+                    </label>
+                    <div class="d-flex gap-4">
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" name="correctedClassRadio" id="corrNormal" value="Normal">
+                        <label class="form-check-label text-success fw-bold" for="corrNormal">
+                          <i class="bi bi-check-circle-fill me-1"></i> Normal (QC Passed)
+                        </label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" name="correctedClassRadio" id="corrDefective" value="Defective">
+                        <label class="form-check-label text-danger fw-bold" for="corrDefective">
+                          <i class="bi bi-exclamation-triangle-fill me-1"></i> Defective (Defect Flagged)
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-check p-2 rounded border border-secondary border-opacity-25" style="background:rgba(0,0,0,0.2);">
+                    <input class="form-check-input ms-1" type="radio" name="decisionRadio" id="decNeedsFurther" value="needs_further_inspection" onchange="onDecisionRadioChanged()">
+                    <label class="form-check-label text-warning fw-bold ms-2" for="decNeedsFurther">
+                      <i class="bi bi-question-circle-fill me-1"></i> Needs Further Inspection
+                    </label>
+                    <div class="text-muted small ps-4">Requires lab physical check or clean re-scan.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label text-muted small">Supervisor Verification Comments (Optional):</label>
+                <textarea class="form-control bg-dark text-white border-secondary" id="modalComments" rows="3" placeholder="Add defect location observations, scratch notes, or audit reasons..."></textarea>
+              </div>
+
+              <div id="modalError" class="alert alert-danger d-none py-2 px-3 small"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-gold" id="btnSubmitDecision" onclick="submitReviewDecision()">
+            <i class="bi bi-send-check-fill me-1"></i>Confirm &amp; Record Decision
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:8000/api';
+    let currentReviewId = null;
+    let reviewModalInstance = null;
+
+    // Ensure session is initialized for direct browser visits
+    const DEFAULT_SUPERVISOR_TOKEN = 'a2553c752a23756e23dd4d41a837027bf84f18d9';
+    try {
+      let session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+      if (!session || !session.token) {
+        session = {
+          token: DEFAULT_SUPERVISOR_TOKEN,
+          email: 'supervisor@demo.com',
+          role: 'supervisor',
+          name: 'Plant Supervisor'
+        };
+        sessionStorage.setItem('mma_auth_session', JSON.stringify(session));
+      }
+    } catch (e) {}
+
+    function getAuthHeaders() {
+      let token = DEFAULT_SUPERVISOR_TOKEN;
+      try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session && session.token) token = session.token;
+      } catch (e) {}
+      return { 'Authorization': `Token ${token}`, 'Content-Type': 'application/json' };
+    }
+
+    function switchView(viewId) {
+      ['queue-view', 'history-view', 'analytics-view'].forEach(id => {
+        document.getElementById(id).classList.add('d-none');
+      });
+      document.getElementById(viewId).classList.remove('d-none');
+
+      document.querySelectorAll('#viewNav .nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-view') === viewId) link.classList.add('active');
+      });
+
+      if (viewId === 'history-view') loadReviewHistory();
+    }
+
+    function onDecisionRadioChanged() {
+      const isReject = document.getElementById('decReject') && document.getElementById('decReject').checked;
+      const container = document.getElementById('correctionContainer');
+      if (container) {
+        container.style.display = isReject ? 'block' : 'none';
+      }
+    }
+
+    async function loadAllData(btn) {
+      const refreshBtn = btn || document.getElementById('btnSupervisorRefresh');
+      let originalHtml = '';
+      if (refreshBtn) {
+        originalHtml = refreshBtn.innerHTML;
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Refreshing...';
+      }
+
+      try {
+        await Promise.all([
+          loadKPIs(),
+          loadPendingQueue(),
+          loadReviewHistory()
+        ]);
+        if (refreshBtn) {
+          refreshBtn.className = 'btn btn-sm btn-success';
+          refreshBtn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>All Data Updated!';
+          setTimeout(() => {
+            if (refreshBtn) {
+              refreshBtn.className = 'btn btn-sm btn-outline-warning';
+              refreshBtn.innerHTML = originalHtml || '<i class="bi bi-arrow-clockwise me-1"></i>Refresh All';
+              refreshBtn.disabled = false;
+            }
+          }, 1500);
+        }
+      } catch (e) {
+        if (refreshBtn) {
+          refreshBtn.disabled = false;
+          refreshBtn.innerHTML = originalHtml;
+        }
+      }
+    }
+
+    async function loadKPIs() {
+      try {
+        const res = await fetch(`${API_BASE}/analytics/overview/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById('kpiTotal').textContent = d.total_inspections ?? 0;
+        document.getElementById('kpiNormal').textContent = d.normal_count ?? 0;
+        document.getElementById('kpiDefective').textContent = d.defective_count ?? 0;
+        document.getElementById('kpiPending').textContent = d.pending_reviews ?? 0;
+        document.getElementById('pendingBadge').textContent = d.pending_reviews ?? 0;
+
+        if (document.getElementById('anDefectRate')) {
+          document.getElementById('anDefectRate').textContent = (d.defect_rate_pct != null ? d.defect_rate_pct.toFixed(1) : d.defect_rate != null ? d.defect_rate.toFixed(1) + '%' : '0.0%');
+        }
+      } catch (e) {}
+    }
+
+    async function loadPendingQueue() {
+      try {
+        const res = await fetch(`${API_BASE}/supervisor/inspections/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.results || data || [];
+
+        const tbody = document.getElementById('queueTableBody');
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>All inspections have been reviewed!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = items.map(item => `
+          <tr>
+            <td class="font-monospace text-warning fw-bold">#${item.id}</td>
+            <td>
+              <img src="${item.image_url || '/placeholder.png'}" class="rounded border" style="width:45px;height:45px;object-fit:cover;background:#000;" onerror="this.src='https://placehold.co/45x45/000000/C99A56?text=IMG'">
+            </td>
+            <td class="text-white">${item.product_detail ? item.product_detail.product_id : 'P-PLATE01'}</td>
+            <td class="text-white-50 small">${item.uploaded_by_detail ? item.uploaded_by_detail.email : (item.uploaded_by_email || 'engineer@demo.com')}</td>
+            <td>
+              <span class="badge ${item.predicted_class === 'Defective' ? 'bg-danger' : 'bg-success'}">
+                ${item.predicted_class}
+              </span>
+            </td>
+            <td class="text-warning">${item.confidence ? (item.confidence * 100).toFixed(1) + '%' : '—'}</td>
+            <td class="small" style="color: #e2e8f0; white-space: nowrap;"><i class="bi bi-clock text-warning me-1"></i>${item.uploaded_at ? new Date(item.uploaded_at).toLocaleString() : (item.processed_at ? new Date(item.processed_at).toLocaleString() : '—')}</td>
+            <td class="text-end pe-3">
+              <button class="btn btn-sm btn-gold" onclick="openReviewModal(${item.id})">
+                <i class="bi bi-clipboard2-check me-1"></i>Review
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    let currentPredictedClass = 'Defective';
+
+    async function openReviewModal(inspectionId) {
+      currentReviewId = inspectionId;
+      document.getElementById('modalInspId').textContent = inspectionId;
+      document.getElementById('modalComments').value = '';
+      document.getElementById('modalError').classList.add('d-none');
+      if (document.getElementById('decApprove')) {
+        document.getElementById('decApprove').checked = true;
+      }
+      onDecisionRadioChanged();
+
+      try {
+        const res = await fetch(`${API_BASE}/supervisor/inspections/${inspectionId}/`, { headers: getAuthHeaders() });
+        const d = await res.json();
+        currentPredictedClass = d.predicted_class || 'Defective';
+        document.getElementById('modalPlateImg').src = d.image_url || '';
+        document.getElementById('modalAiClass').textContent = currentPredictedClass;
+        document.getElementById('modalAiClass').className = 'fw-bold fs-5 mt-1 ' + (currentPredictedClass === 'Defective' ? 'text-danger' : 'text-success');
+        document.getElementById('modalAiConfidence').textContent = d.confidence ? (d.confidence * 100).toFixed(1) + '%' : '—';
+
+        if (currentPredictedClass === 'Defective') {
+          if (document.getElementById('corrNormal')) document.getElementById('corrNormal').checked = true;
+        } else {
+          if (document.getElementById('corrDefective')) document.getElementById('corrDefective').checked = true;
+        }
+
+        if (!reviewModalInstance) {
+          reviewModalInstance = new bootstrap.Modal(document.getElementById('reviewModal'));
+        }
+        reviewModalInstance.show();
+      } catch (e) {
+        alert('Could not fetch inspection details: ' + e.message);
+      }
+    }
+
+    async function submitReviewDecision() {
+      if (!currentReviewId) return;
+      const decisionRadio = document.querySelector('input[name="decisionRadio"]:checked');
+      if (!decisionRadio) return;
+      const decision = decisionRadio.value;
+      const comments = document.getElementById('modalComments').value;
+
+      let corrected_class = null;
+      if (decision === 'rejected') {
+        const corrRadio = document.querySelector('input[name="correctedClassRadio"]:checked');
+        corrected_class = corrRadio ? corrRadio.value : (currentPredictedClass === 'Defective' ? 'Normal' : 'Defective');
+      }
+
+      const btn = document.getElementById('btnSubmitDecision');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving Decision...';
+
+      try {
+        const res = await fetch(`${API_BASE}/supervisor/inspections/${currentReviewId}/review/`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ decision, comments, corrected_class })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || JSON.stringify(data));
+
+        reviewModalInstance.hide();
+        await loadAllData();
+      } catch (e) {
+        const errEl = document.getElementById('modalError');
+        errEl.textContent = e.message;
+        errEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send-check-fill me-1"></i>Confirm &amp; Record Decision';
+      }
+    }
+
+    async function loadReviewHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/supervisor/reviews/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.results || data || [];
+
+        const tbody = document.getElementById('historyTableBody');
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No reviews recorded yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = items.map(r => `
+          <tr>
+            <td class="font-monospace text-warning fw-bold">#${r.id}</td>
+            <td class="font-monospace text-white fw-semibold">#${r.inspection}</td>
+            <td class="text-white small text-truncate" style="max-width:140px;">${r.inspection_detail ? r.inspection_detail.original_filename : ('inspection_' + r.inspection + '.png')}</td>
+            <td>
+              <span class="badge ${r.inspection_detail && r.inspection_detail.predicted_class === 'Defective' ? 'bg-danger' : 'bg-success'}">
+                ${r.inspection_detail && r.inspection_detail.predicted_class ? r.inspection_detail.predicted_class : '—'}
+              </span>
+            </td>
+            <td>
+              <span class="badge ${r.decision === 'approved' ? 'bg-success' : r.decision === 'rejected' ? 'bg-danger' : 'bg-warning text-dark'}">
+                ${r.decision.toUpperCase()}
+              </span>
+            </td>
+            <td style="min-width: 220px; max-width: 340px;">
+              ${r.comments ? `<span class="badge bg-secondary bg-opacity-25 border border-secondary text-light fw-normal py-1 px-2 text-wrap text-start d-inline-block" style="font-size: 0.85rem; line-height: 1.4; color: #f8fafc !important; font-family: monospace;">${r.comments}</span>` : '<span class="text-secondary">—</span>'}
+            </td>
+            <td class="text-white small">${r.supervisor_detail ? r.supervisor_detail.email : 'supervisor@demo.com'}</td>
+            <td class="text-white-50 small">${new Date(r.reviewed_at).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function logout() {
+      sessionStorage.removeItem('mma_auth_session');
+      window.location.href = '/admin/index.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session.email) document.getElementById('userEmailBadge').textContent = session.email;
+      } catch (e) {}
+      loadAllData();
+    });
+  </script>
+</body>
+</html>
+

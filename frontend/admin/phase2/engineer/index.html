@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Quality Inspection | Engineer Workspace</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --bg-darkest: #0B0908;
+      --card-bg: rgba(26, 21, 18, 0.85);
+      --panel-bg: rgba(30, 24, 20, 0.92);
+      --gold: #C99A56;
+      --gold-hover: #DFAC6C;
+      --border-color: rgba(201, 154, 86, 0.2);
+      --text-white: #FFFFFF;
+      --text-cream: #F0E7DD;
+      --text-muted: #9E8E81;
+    }
+    body {
+      background-color: var(--bg-darkest);
+      color: var(--text-cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    /* Topbar */
+    .topbar {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.75rem;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-white);
+      letter-spacing: 0.03em;
+    }
+    .brand-badge {
+      background: rgba(201, 154, 86, 0.15);
+      color: var(--gold);
+      border: 1px solid var(--border-color);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+    /* Sidebar */
+    .sidebar {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      min-height: calc(100vh - 61px);
+      padding: 1.5rem 1rem;
+    }
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      padding-left: 0.5rem;
+    }
+    .nav-pills .nav-link {
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+      margin-bottom: 0.35rem;
+    }
+    .nav-pills .nav-link:hover {
+      color: var(--text-white);
+      background: rgba(201, 154, 86, 0.1);
+    }
+    .nav-pills .nav-link.active {
+      color: var(--text-white);
+      background: rgba(201, 154, 86, 0.25);
+      border: 1px solid var(--gold);
+    }
+    /* Cards */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-white);
+      line-height: 1.1;
+    }
+    .kpi-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(201, 154, 86, 0.35);
+      border-radius: 10px;
+      background: rgba(15, 12, 10, 0.6);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--gold);
+      background: rgba(201, 154, 86, 0.08);
+    }
+    /* Buttons */
+    .btn-gold {
+      background: var(--gold);
+      color: #000;
+      font-weight: 600;
+      border: none;
+      padding: 0.65rem 1.5rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .btn-gold:hover {
+      background: var(--gold-hover);
+      color: #000;
+    }
+    .btn-outline-gold {
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      background: transparent;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .btn-outline-gold:hover {
+      background: rgba(201, 154, 86, 0.15);
+      color: var(--text-white);
+    }
+    /* Result card */
+    .result-badge-normal {
+      background: #14532d;
+      color: #4ade80;
+      border: 1px solid #22c55e;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .result-badge-defective {
+      background: #7f1d1d;
+      color: #f87171;
+      border: 1px solid #ef4444;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .confidence-meter {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .confidence-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    /* Table */
+    .table-dark-custom {
+      --bs-table-bg: transparent;
+      --bs-table-hover-bg: rgba(201, 154, 86, 0.05);
+      color: var(--text-cream);
+    }
+    .table-dark-custom th {
+      border-bottom: 1px solid rgba(201, 154, 86, 0.2);
+      color: var(--gold);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .table-dark-custom td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-gear-wide-connected text-warning fs-4"></i>
+      <div class="brand-title">Manufacturing Assistant</div>
+      <span class="brand-badge"><i class="bi bi-camera-fill me-1"></i>PHASE 2 QUALITY INSPECTION</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2 text-muted small">
+        <i class="bi bi-person-badge text-warning"></i>
+        <span>Engineer:</span>
+        <strong class="text-white" id="userEmailBadge">engineer@demo.com</strong>
+      </div>
+      <a href="/admin/index.html" class="btn btn-sm btn-outline-danger" onclick="logout()">
+        <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+      </a>
+    </div>
+  </header>
+
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 sidebar">
+        <div class="nav-label">Quality Inspection</div>
+        <div class="nav nav-pills flex-column mb-4" id="viewNav">
+          <button class="nav-link active text-start" data-view="single-view" onclick="switchView('single-view')">
+            <i class="bi bi-camera-fill text-warning"></i> Single Plate Inspection
+          </button>
+          <button class="nav-link text-start" data-view="batch-view" onclick="switchView('batch-view')">
+            <i class="bi bi-stack text-info"></i> Batch Upload (1–10)
+          </button>
+          <button class="nav-link text-start" data-view="history-view" onclick="switchView('history-view')">
+            <i class="bi bi-clock-history text-success"></i> Inspection History
+          </button>
+        </div>
+
+        <div class="nav-label">Model Contract</div>
+        <div class="p-2 mb-4 rounded border border-warning border-opacity-25" style="background: rgba(201,154,86,0.06); font-size:0.78rem;">
+          <div class="text-white fw-bold mb-1"><i class="bi bi-cpu me-1 text-warning"></i>BIT-PLATE-CV-1.0</div>
+          <div class="text-muted">Product: <span class="text-white">P-PLATE01</span></div>
+          <div class="text-muted">Classes: <span class="text-white">Normal, Defective</span></div>
+          <div class="text-muted">Threshold: <span class="text-white">Defective &ge; 0.50</span></div>
+          <div class="text-muted">Features: <span class="text-white">17 pixel descriptors</span></div>
+        </div>
+
+        <div class="nav-label">Phase 1 Archive</div>
+        <a href="/engineer/index.html#dashboardSection" class="btn btn-outline-secondary btn-sm w-100 text-start" style="font-size:0.75rem;">
+          <i class="bi bi-journal-text me-1"></i> Phase 1 Manuals & RAG
+        </a>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="col-md-9 col-lg-10 p-4">
+
+        <!-- ===== VIEW 1: SINGLE PLATE INSPECTION ===== -->
+        <section id="single-view">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2 class="fw-bold text-white mb-1">AI Quality Inspection</h2>
+              <p class="text-muted mb-0">Screen product images for visible metal plate defects with the frozen computer vision classifier.</p>
+            </div>
+            <button class="btn btn-outline-gold btn-sm" id="btnEngineerRefresh" onclick="refreshEngineerStats(this)">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh Stats
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(59,130,246,0.15); color: #60a5fa;"><i class="bi bi-camera"></i></div>
+                <div>
+                  <div class="kpi-value" id="kpiTotal">0</div>
+                  <div class="kpi-title">Total Inspections</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(34,197,94,0.15); color: #4ade80;"><i class="bi bi-check-circle"></i></div>
+                <div>
+                  <div class="kpi-value text-success" id="kpiNormal">0</div>
+                  <div class="kpi-title">Normal (Passed QC)</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(239,68,68,0.15); color: #f87171;"><i class="bi bi-exclamation-triangle"></i></div>
+                <div>
+                  <div class="kpi-value text-danger" id="kpiDefective">0</div>
+                  <div class="kpi-title">Defective (Flagged)</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(245,158,11,0.15); color: #fbbf24;"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                  <div class="kpi-value text-warning" id="kpiPending">0</div>
+                  <div class="kpi-title">Pending Review</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Upload & Inspect Workspace -->
+          <div class="row g-4">
+            <!-- Left: Upload Card -->
+            <div class="col-lg-6">
+              <div class="glass-card h-100">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-upload text-warning me-2"></i>Select &amp; Upload Plate Image</h5>
+
+                <!-- Product selection -->
+                <div class="mb-3">
+                  <label class="form-label text-muted small text-uppercase fw-semibold">Target Product Type *</label>
+                  <select class="form-select bg-dark text-white border-secondary" id="productSelect">
+                    <option value="P-PLATE01" selected>P-PLATE01 — Demonstration metal plate</option>
+                  </select>
+                  <small class="text-muted" style="font-size:0.75rem;">Model BIT-PLATE-CV-1.0 is calibrated for P-PLATE01 metal plates.</small>
+                </div>
+
+                <!-- Dropzone Header with Mode Switcher -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label text-warning small text-uppercase fw-bold mb-0">
+                    <i class="bi bi-images me-1"></i> Plate Image Selection
+                  </label>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-warning py-0 px-2 active" style="font-size: 0.75rem;" onclick="switchView('single-view')">Single Plate</button>
+                    <button type="button" class="btn btn-outline-warning py-0 px-2" style="font-size: 0.75rem;" onclick="switchView('batch-view')">Batch (1–10)</button>
+                  </div>
+                </div>
+
+                <!-- Dropzone (Supports Multiple Selection) -->
+                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple style="display:none;" onchange="handleMultipleOrSingleFiles(this.files)">
+                <div class="dropzone mb-3" id="dropzone" role="button" tabindex="0">
+                  <i class="bi bi-cloud-arrow-up text-warning" style="font-size: 2.8rem; pointer-events: none;"></i>
+                  <div class="fw-semibold text-white mt-2" style="pointer-events: none;">Click to browse or drag &amp; drop metal plate images</div>
+                  <div class="text-muted small mt-1" style="pointer-events: none;">Select 1 plate for instant inspection, or hold Ctrl/Shift for 1–10 batch plates</div>
+                </div>
+
+                <!-- Selected File Preview -->
+                <div id="filePreviewBox" class="p-3 mb-3 rounded border border-secondary border-opacity-50 d-none" style="background: rgba(0,0,0,0.4);">
+                  <div class="d-flex align-items-center gap-3">
+                    <img id="imagePreview" src="" alt="Selected Plate" class="rounded border" style="width: 80px; height: 80px; object-fit: contain; background: #000;">
+                    <div class="flex-grow-1">
+                      <div class="text-white fw-semibold text-truncate" id="previewFileName">filename.png</div>
+                      <div class="text-muted small" id="previewFileSize">120 KB</div>
+                      <span class="badge bg-success small mt-1">Format &amp; Size Valid</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearSelectedFile()">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="uploadError" class="alert alert-danger d-none py-2 px-3 small"></div>
+
+                <button class="btn btn-gold w-100 py-2 fs-6 mt-2" id="btnRunInspection" onclick="runSingleInspection()" disabled>
+                  <i class="bi bi-play-circle-fill me-2"></i>Run AI Defect Inspection
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Result Card -->
+            <div class="col-lg-6">
+              <div class="glass-card h-100" id="resultCardPlaceholder">
+                <div class="text-center py-5 text-muted">
+                  <i class="bi bi-clipboard2-pulse fs-1 d-block mb-3" style="opacity: 0.3;"></i>
+                  <h5>No Inspection Run Yet</h5>
+                  <p class="small">Upload a metal plate image and click "Run AI Defect Inspection" to view model prediction and defect probabilities.</p>
+                </div>
+              </div>
+
+              <!-- Actual Result Card (Hidden until run) -->
+              <div class="glass-card h-100 d-none" id="resultCard">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                  <h5 class="fw-bold text-white mb-0"><i class="bi bi-cpu-fill text-warning me-2"></i>Inspection Result</h5>
+                  <span class="badge bg-secondary font-monospace" id="resInspectionId">#1</span>
+                </div>
+
+                <!-- Big Result Banner -->
+                <div class="text-center my-3" id="resBanner">
+                  <!-- Injected dynamically -->
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="row g-2 my-3 p-3 rounded" style="background: rgba(0,0,0,0.35);">
+                  <div class="col-6">
+                    <span class="text-muted small text-uppercase">Predicted Class</span>
+                    <div class="fw-bold fs-5 text-white" id="resClass">—</div>
+                  </div>
+                  <div class="col-6">
+                    <span class="text-muted small text-uppercase">Confidence Score</span>
+                    <div class="fw-bold fs-5 text-warning" id="resConfidence">—</div>
+                  </div>
+                  <div class="col-12 mt-2">
+                    <div class="d-flex justify-content-between text-muted small">
+                      <span>Defect Probability:</span>
+                      <strong class="text-white" id="resDefectProb">—</strong>
+                    </div>
+                    <div class="confidence-meter">
+                      <div class="confidence-fill" id="resProbFill" style="width: 0%;"></div>
+                    </div>
+                    <small class="text-muted" style="font-size:0.7rem;">Decision threshold: Defective if probability &ge; 0.50</small>
+                  </div>
+                </div>
+
+                <!-- Metadata List -->
+                <div class="small text-muted mt-3">
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span>Model Version:</span>
+                    <strong class="text-white" id="resModelVersion">BIT-PLATE-CV-1.0</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span>Submitting Engineer:</span>
+                    <strong class="text-white" id="resEngineer">—</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                    <span>Inspection Timestamp:</span>
+                    <strong class="text-white" id="resTimestamp">—</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span>Supervisor Status:</span>
+                    <span class="badge bg-warning text-dark" id="resReviewStatus">Pending Supervisor Review</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Inspection History -->
+          <div class="glass-card mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold text-white mb-0"><i class="bi bi-clock-history text-warning me-2"></i>Recent Inspection Log</h5>
+              <button class="btn btn-sm btn-outline-gold" id="btnRefreshLog" onclick="loadRecentHistory(this)">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Log
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Plate Image</th>
+                    <th>Filename</th>
+                    <th>AI Classification</th>
+                    <th>Confidence</th>
+                    <th>Defect Prob</th>
+                    <th>Supervisor Review</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr><td colspan="8" class="text-center py-4 text-muted">Loading inspections...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 2: BATCH INSPECTION ===== -->
+        <section id="batch-view" class="d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2 class="fw-bold text-white mb-1">Batch Image Inspection</h2>
+              <p class="text-muted mb-0">Upload 1 to 10 metal plate images. Each image is processed individually with status tracking.</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-images text-info me-2"></i>Batch File Selection (1 to 10 Images)</h5>
+            
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <input type="file" id="batchFileInput" accept="image/jpeg,image/png" multiple class="form-control bg-dark text-white border-secondary" onchange="handleBatchFiles(this.files)">
+              <button class="btn btn-gold" id="btnSubmitBatch" onclick="submitBatch()" disabled>
+                <i class="bi bi-play-circle-fill me-1"></i>Start Batch Inspection
+              </button>
+            </div>
+            <div class="text-muted small mb-3">Selected: <strong class="text-warning" id="batchCountBadge">0</strong> / 10 images</div>
+
+            <div id="batchError" class="alert alert-danger d-none py-2 px-3 small"></div>
+
+            <!-- Batch Progress Tracker -->
+            <div id="batchProgressCard" class="p-3 mb-3 rounded border border-info border-opacity-30 d-none" style="background: rgba(6, 182, 212, 0.05);">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-info"><i class="bi bi-stack me-2"></i>Batch Job #<span id="batchJobId">—</span></span>
+                <span class="badge bg-info text-dark" id="batchJobStatus">Processing</span>
+              </div>
+              <div class="d-flex gap-4 text-muted small mb-2">
+                <div>Total: <strong class="text-white" id="batchJobTotal">0</strong></div>
+                <div>Completed: <strong class="text-success" id="batchJobCompleted">0</strong></div>
+                <div>Failed: <strong class="text-danger" id="batchJobFailed">0</strong></div>
+              </div>
+            </div>
+
+            <!-- Batch Results Table -->
+            <div class="table-responsive mt-3">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Image File</th>
+                    <th>Status</th>
+                    <th>Predicted Class</th>
+                    <th>Confidence</th>
+                    <th>Defect Probability</th>
+                    <th>QC Notes / Findings</th>
+                  </tr>
+                </thead>
+                <tbody id="batchTableBody">
+                  <tr><td colspan="7" class="text-center py-4 text-muted">No batch files uploaded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 3: INSPECTION HISTORY ===== -->
+        <section id="history-view" class="d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2 class="fw-bold text-white mb-1">My Inspection Records</h2>
+              <p class="text-muted mb-0">Complete historical archive of all metal plate inspections submitted by your account.</p>
+            </div>
+            <button class="btn btn-outline-gold btn-sm" onclick="loadRecentHistory(this)">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+          </div>
+
+          <div class="glass-card">
+            <div class="table-responsive">
+              <table class="table table-dark-custom align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Filename</th>
+                    <th>AI Prediction</th>
+                    <th>Confidence</th>
+                    <th>Defect Probability</th>
+                    <th>Supervisor Review</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="fullHistoryTableBody">
+                  <tr><td colspan="8" class="text-center py-4 text-muted">Loading history...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Client-side Logic -->
+  <script>
+    const API_BASE = 'http://localhost:8000/api';
+    let currentSelectedFile = null;
+    let selectedBatchFiles = [];
+
+    // Ensure session is initialized for direct browser visits
+    const DEFAULT_ENGINEER_TOKEN = '455c493f744f48663f2e70e6d97c9abedad1cbe9';
+    try {
+      let session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+      if (!session || !session.token) {
+        session = {
+          token: DEFAULT_ENGINEER_TOKEN,
+          email: 'engineer@demo.com',
+          role: 'engineer',
+          name: 'Field Engineer'
+        };
+        sessionStorage.setItem('mma_auth_session', JSON.stringify(session));
+      }
+    } catch (e) {}
+
+    function getAuthHeaders() {
+      let token = DEFAULT_ENGINEER_TOKEN;
+      try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session && session.token) token = session.token;
+      } catch (e) {}
+      return { 'Authorization': `Token ${token}` };
+    }
+
+    function switchView(viewId) {
+      ['single-view', 'batch-view', 'history-view'].forEach(id => {
+        document.getElementById(id).classList.add('d-none');
+      });
+      document.getElementById(viewId).classList.remove('d-none');
+
+      document.querySelectorAll('#viewNav .nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-view') === viewId) link.classList.add('active');
+      });
+
+      if (viewId === 'history-view') loadRecentHistory();
+    }
+
+    function handleMultipleOrSingleFiles(files) {
+      if (!files || files.length === 0) return;
+      if (files.length === 1) {
+        switchView('single-view');
+        handleFileSelected(files[0]);
+      } else {
+        switchView('batch-view');
+        handleBatchFiles(files);
+      }
+    }
+
+    function handleFileSelected(file) {
+      if (!file) return;
+      const errEl = document.getElementById('uploadError');
+      errEl.classList.add('d-none');
+      errEl.textContent = '';
+
+      // Validate Extension and MIME
+      const name = file.name || '';
+      const dotIdx = name.lastIndexOf('.');
+      const ext = dotIdx !== -1 ? name.substring(dotIdx).toLowerCase() : '';
+      const validExts = ['.jpg', '.jpeg', '.png'];
+      const validMimes = ['image/jpeg', 'image/png', 'image/x-png', 'image/pjpeg', 'image/jpg'];
+
+      const isExtValid = validExts.includes(ext);
+      const isMimeValid = !file.type || validMimes.includes(file.type.toLowerCase());
+
+      if (!isExtValid || (!isMimeValid && file.type)) {
+        errEl.textContent = 'Invalid format. Only JPG, JPEG, or PNG images are accepted (Selected: ' + (file.type || ext || 'unknown') + ').';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        errEl.textContent = 'File too large. Maximum file size is 5 MiB (Selected: ' + (file.size / (1024*1024)).toFixed(2) + ' MiB).';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      currentSelectedFile = file;
+      document.getElementById('previewFileName').textContent = file.name;
+      document.getElementById('previewFileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const previewImg = document.getElementById('imagePreview');
+        previewImg.src = e.target.result;
+        document.getElementById('filePreviewBox').classList.remove('d-none');
+        const btn = document.getElementById('btnRunInspection');
+        btn.disabled = false;
+        btn.focus();
+      };
+      reader.onerror = () => {
+        errEl.textContent = 'Failed to read selected image file. Please try another file.';
+        errEl.classList.remove('d-none');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedFile() {
+      currentSelectedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('filePreviewBox').classList.add('d-none');
+      document.getElementById('btnRunInspection').disabled = true;
+    }
+
+    async function runSingleInspection() {
+      if (!currentSelectedFile) return;
+      const btn = document.getElementById('btnRunInspection');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Classifying plate...';
+
+      const formData = new FormData();
+      formData.append('image', currentSelectedFile);
+      const selProd = document.getElementById('productSelect')?.value || 1;
+      formData.append('product_id', selProd);
+
+      try {
+        const res = await fetch(`${API_BASE}/inspection/single/`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: formData
+        }).catch(networkErr => {
+          throw new Error('Cannot connect to Django Backend (http://localhost:8000). Please start the backend with START_BACKEND.bat');
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = typeof data === 'object' ? (data.error || data.detail || JSON.stringify(data)) : '';
+          const msg = detail || (res.status === 401 ? 'Authentication failed (401). Please re-login.' : `Server error (HTTP ${res.status})`);
+          throw new Error(msg);
+        }
+
+        renderResultCard(data);
+        loadKPIs();
+        loadRecentHistory();
+      } catch (err) {
+        const errEl = document.getElementById('uploadError');
+        errEl.textContent = 'Inspection Error: ' + err.message;
+        errEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-play-circle-fill me-2"></i>Run AI Defect Inspection';
+      }
+    }
+
+    function renderResultCard(data) {
+      document.getElementById('resultCardPlaceholder').classList.add('d-none');
+      const card = document.getElementById('resultCard');
+      card.classList.remove('d-none');
+
+      document.getElementById('resInspectionId').textContent = '#' + data.id;
+      document.getElementById('resClass').textContent = data.predicted_class;
+      document.getElementById('resConfidence').textContent = (data.confidence * 100).toFixed(1) + '%';
+      document.getElementById('resDefectProb').textContent = (data.defect_probability != null) ? data.defect_probability.toFixed(4) : '—';
+      document.getElementById('resModelVersion').textContent = data.model_version || 'BIT-PLATE-CV-1.0';
+      document.getElementById('resEngineer').textContent = (data.uploaded_by_detail && data.uploaded_by_detail.email) ? data.uploaded_by_detail.email : 'engineer@demo.com';
+      document.getElementById('resTimestamp').textContent = new Date(data.processed_at || data.uploaded_at).toLocaleString();
+
+      const prob = data.defect_probability || 0;
+      const probPct = Math.min(100, Math.max(0, prob * 100));
+      const fillEl = document.getElementById('resProbFill');
+      fillEl.style.width = probPct + '%';
+      fillEl.style.background = prob >= 0.5 ? '#ef4444' : '#22c55e';
+
+      const banner = document.getElementById('resBanner');
+      if (data.predicted_class === 'Defective') {
+        banner.innerHTML = '<div class="result-badge-defective"><i class="bi bi-x-octagon-fill"></i> DEFECTIVE (QC FLAGGED)</div>';
+      } else {
+        banner.innerHTML = '<div class="result-badge-normal"><i class="bi bi-check-circle-fill"></i> NORMAL (PASSED QC)</div>';
+      }
+    }
+
+        async function loadAvailableProducts() {
+      try {
+        const res = await fetch(`${API_BASE}/products/?is_active=true`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const products = data.results || data || [];
+
+        const selectEl = document.getElementById('productSelect');
+        const batchSelectEl = document.getElementById('batchProductSelect');
+        if (!selectEl) return;
+
+        if (products.length > 0) {
+          const optionsHtml = products.map(p => `
+            <option value="${p.id}" ${p.product_id === 'P-PLATE01' ? 'selected' : ''}>
+              ${p.product_id} — ${p.name}
+            </option>
+          `).join('');
+          selectEl.innerHTML = optionsHtml;
+          if (batchSelectEl) batchSelectEl.innerHTML = optionsHtml;
+        }
+      } catch (e) {
+        console.error('Error loading products for dropdown:', e);
+      }
+    }
+
+    async function refreshEngineerStats(btn) {
+      const refreshBtn = btn || document.getElementById('btnEngineerRefresh');
+      let originalHtml = '';
+      if (refreshBtn) {
+        originalHtml = refreshBtn.innerHTML;
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Refreshing...';
+      }
+
+      try {
+        await Promise.allSettled([
+          loadAvailableProducts(),
+          loadRecentHistory()
+        ]);
+        if (refreshBtn) {
+          refreshBtn.innerHTML = '<i class="bi bi-check2 text-success me-1"></i>Stats Updated!';
+          setTimeout(() => {
+            refreshBtn.innerHTML = originalHtml || '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Stats';
+            refreshBtn.disabled = false;
+          }, 1200);
+        }
+      } catch (err) {
+        if (refreshBtn) {
+          refreshBtn.innerHTML = originalHtml || '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Stats';
+          refreshBtn.disabled = false;
+        }
+      }
+    }
+
+    async function loadKPIs() {
+      // Re-route to loadRecentHistory to compute accurate engineer stats
+      await loadRecentHistory();
+    }
+
+        async function loadRecentHistory(btn) {
+      let refreshBtn = btn || null;
+      let originalHtml = '';
+      if (refreshBtn) {
+        originalHtml = refreshBtn.innerHTML;
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Refreshing...';
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/inspection/history/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.results || data || [];
+
+        // Dynamic KPI calculation
+        let total = items.length;
+        let normal = 0;
+        let defective = 0;
+        let pending = 0;
+
+        items.forEach(it => {
+          if (it.predicted_class === 'Normal') normal++;
+          else if (it.predicted_class === 'Defective') defective++;
+          if (!it.reviews || it.reviews.length === 0) pending++;
+        });
+
+        const kpiT = document.getElementById('kpiTotal');
+        const kpiN = document.getElementById('kpiNormal');
+        const kpiD = document.getElementById('kpiDefective');
+        const kpiP = document.getElementById('kpiPending');
+        if (kpiT) kpiT.textContent = total;
+        if (kpiN) kpiN.textContent = normal;
+        if (kpiD) kpiD.textContent = defective;
+        if (kpiP) kpiP.textContent = pending;
+
+        const renderRows = (arr) => {
+          if (!arr.length) return '<tr><td colspan="8" class="text-center py-4 text-muted">No inspections found.</td></tr>';
+          return arr.slice(0, 15).map(item => {
+            let imgUrl = item.image_url || item.image_file || '';
+            if (imgUrl && !imgUrl.startsWith('http')) {
+              imgUrl = 'http://localhost:8000' + (imgUrl.startsWith('/') ? '' : '/') + imgUrl;
+            }
+            if (!imgUrl) imgUrl = 'https://placehold.co/40x40/000000/C99A56?text=IMG';
+
+            return `
+            <tr>
+              <td class="font-monospace text-warning fw-bold">#${item.id}</td>
+              <td>
+                <img src="${imgUrl}" class="rounded border" style="width:40px;height:40px;object-fit:cover;background:#000;" onerror="this.src='https://placehold.co/40x40/000000/C99A56?text=IMG'">
+              </td>
+              <td class="text-white text-truncate" style="max-width: 140px;">${item.original_filename}</td>
+              <td>
+                <span class="badge ${item.predicted_class === 'Defective' ? 'bg-danger' : 'bg-success'}">
+                  ${item.predicted_class || 'Pending'}
+                </span>
+              </td>
+              <td class="text-warning">${item.confidence ? (item.confidence * 100).toFixed(1) + '%' : '—'}</td>
+              <td class="text-white">${item.defect_probability != null ? item.defect_probability.toFixed(3) : '—'}</td>
+              <td>
+                <span class="badge ${item.reviews && item.reviews.length ? 'bg-primary' : 'bg-warning text-dark'}">
+                  ${item.reviews && item.reviews.length ? item.reviews[0].decision : 'Pending Review'}
+                </span>
+              </td>
+              <td class="small" style="color: #e2e8f0; white-space: nowrap;"><i class="bi bi-clock text-warning me-1"></i>${item.uploaded_at ? new Date(item.uploaded_at).toLocaleString() : (item.processed_at ? new Date(item.processed_at).toLocaleString() : '—')}</td>
+            </tr>
+          `;
+          }).join('');
+        };
+
+        const tbody1 = document.getElementById('historyTableBody');
+        const tbody2 = document.getElementById('fullHistoryTableBody');
+        if (tbody1) tbody1.innerHTML = renderRows(items);
+        if (tbody2) tbody2.innerHTML = renderRows(items);
+      } catch (e) {
+        console.error('Error loading history:', e);
+      } finally {
+        if (refreshBtn) {
+          refreshBtn.innerHTML = '<i class="bi bi-check2 text-success me-1"></i>Log Updated!';
+          setTimeout(() => {
+            refreshBtn.innerHTML = originalHtml || '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Log';
+            refreshBtn.disabled = false;
+          }, 1200);
+        }
+      }
+    }
+
+    function handleBatchFiles(files) {
+      selectedBatchFiles = Array.from(files).slice(0, 10);
+      document.getElementById('batchCountBadge').textContent = selectedBatchFiles.length;
+      document.getElementById('btnSubmitBatch').disabled = selectedBatchFiles.length === 0;
+
+      const tbody = document.getElementById('batchTableBody');
+      tbody.innerHTML = selectedBatchFiles.map((f, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td class="text-white">${f.name}</td>
+          <td><span class="badge bg-secondary">Ready to Upload</span></td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td class="text-muted small">${(f.size / 1024).toFixed(1)} KB</td>
+        </tr>
+      `).join('');
+    }
+
+    async function submitBatch() {
+      if (!selectedBatchFiles.length) return;
+      const btn = document.getElementById('btnSubmitBatch');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading Batch...';
+
+      const formData = new FormData();
+      selectedBatchFiles.forEach(f => formData.append('images', f));
+      formData.append('product_id', 'P-PLATE01');
+
+      try {
+        const res = await fetch(`${API_BASE}/inspection/batch/`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Batch submission failed');
+
+        document.getElementById('batchProgressCard').classList.remove('d-none');
+        document.getElementById('batchJobId').textContent = data.batch_id;
+        pollBatchStatus(data.batch_id);
+      } catch (e) {
+        const errEl = document.getElementById('batchError');
+        errEl.textContent = e.message;
+        errEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-play-circle-fill me-1"></i>Start Batch Inspection';
+      }
+    }
+
+    async function pollBatchStatus(batchId) {
+      try {
+        const res = await fetch(`${API_BASE}/inspection/batch/${batchId}/images/`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const images = data.images || [];
+
+        let completed = 0, failed = 0;
+        const tbody = document.getElementById('batchTableBody');
+        tbody.innerHTML = images.map((img, i) => {
+          if (img.status === 'completed') completed++;
+          if (img.status === 'failed') failed++;
+
+          const badgeColor = img.status === 'completed' ? 'bg-success' : img.status === 'failed' ? 'bg-danger' : 'bg-warning text-dark';
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td class="text-white fw-semibold">${img.filename || img.original_filename || ("Image " + (i+1))}</td>
+              <td><span class="badge ${badgeColor}">${img.status.toUpperCase()}</span></td>
+              <td>
+                ${img.predicted_class ? `<span class="badge ${img.predicted_class === 'Defective' ? 'bg-danger' : 'bg-success'}">${img.predicted_class}</span>` : '—'}
+              </td>
+              <td class="text-warning">${img.confidence ? (img.confidence * 100).toFixed(1) + '%' : '—'}</td>
+              <td class="text-white">${img.defect_probability != null ? img.defect_probability.toFixed(3) : '—'}</td>
+              <td>${(() => {
+                if (img.status === 'failed' || img.error_message) {
+                  return `<span class="text-danger small"><i class="bi bi-x-circle me-1"></i>${img.error_message || 'Inference Failed'}</span>`;
+                } else if (img.predicted_class === 'Defective') {
+                  return `<span class="text-danger small"><i class="bi bi-exclamation-triangle-fill me-1"></i>Defect Detected</span>`;
+                } else if (img.predicted_class === 'Normal') {
+                  return `<span class="text-success small"><i class="bi bi-check-circle-fill me-1"></i>QC Passed</span>`;
+                }
+                return '<span class="text-muted small">—</span>';
+              })()}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('batchJobTotal').textContent = images.length;
+        document.getElementById('batchJobCompleted').textContent = completed;
+        document.getElementById('batchJobFailed').textContent = failed;
+
+        if (completed + failed < images.length) {
+          setTimeout(() => pollBatchStatus(batchId), 2000);
+        } else {
+          document.getElementById('batchJobStatus').textContent = 'Finished';
+          loadKPIs();
+          loadRecentHistory();
+        }
+      } catch (e) {}
+    }
+
+    function logout() {
+      sessionStorage.removeItem('mma_auth_session');
+      window.location.href = '/admin/index.html';
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const session = JSON.parse(sessionStorage.getItem('mma_auth_session') || '{}');
+        if (session.email) document.getElementById('userEmailBadge').textContent = session.email;
+      } catch (e) {}
+
+      // Setup dropzone click & drag-and-drop
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+
+      if (dropzone && fileInput) {
+        dropzone.addEventListener('click', (e) => {
+          e.preventDefault();
+          fileInput.value = '';
+          fileInput.click();
+        });
+
+        dropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+          dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('dragover');
+          }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+          dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('dragover');
+          }, false);
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+          const dt = e.dataTransfer;
+          if (dt && dt.files && dt.files.length > 0) {
+            handleMultipleOrSingleFiles(dt.files);
+          }
+        }, false);
+      }
+
+      loadKPIs();
+      loadRecentHistory();
+    });
+  </script>
+</body>
+</html>
+

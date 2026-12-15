@@ -45,7 +45,31 @@ const API_CONFIG = {
         USER_ROLE_UPDATE: (id) => `/users/${id}/role/`,
 
         // System Activity Logs
-        ACTIVITY_LOGS: '/logs/activity/'
+        ACTIVITY_LOGS: '/logs/activity/',
+
+        // Phase 2: Analytics
+        ANALYTICS_OVERVIEW: '/analytics/overview/',
+        ANALYTICS_TRENDS:   '/analytics/trends/',
+        ANALYTICS_PRODUCT:  (id) => /analytics/products/${id}/,
+
+        // Phase 2: Products
+        PRODUCTS_LIST:      '/products/',
+        PRODUCT_DETAIL:     (id) => /products/${id}/,
+        PRODUCT_ACTIVATE:   (id) => /products/${id}/activate/,
+        PRODUCT_DEACTIVATE: (id) => /products/${id}/deactivate/,
+        PRODUCTS_SEARCH:    '/products/search/',
+
+        // Phase 2: Inspections
+        INSPECTION_HISTORY:      '/inspection/history/',
+        INSPECTION_DETAIL:       (id) => /inspection/${id}/,
+        INSPECTION_SINGLE:       '/inspection/single/',
+        INSPECTION_BATCHES:      '/inspection/batches/',
+        INSPECTION_BATCH_DETAIL: (id) => /inspection/batches/${id}/,
+
+        // Phase 2: Supervisor
+        SUPERVISOR_PENDING:           '/supervisor/inspections/',
+        SUPERVISOR_INSPECTION_DETAIL: (id) => /supervisor/inspections/${id}/,
+        SUPERVISOR_REVIEWS:           '/supervisor/reviews/'
     }
 };
 
@@ -259,3 +283,136 @@ const API = {
 
 window.MMA_API = API;
 
+
+// =============================================================================
+// Phase 2 API Modules – added by Lisha Admin Dashboard
+// =============================================================================
+
+// Extend API object with Phase 2 namespaces
+API.analytics = {
+    async overview() {
+        return await request(API_CONFIG.ENDPOINTS.ANALYTICS_OVERVIEW);
+    },
+    async trends(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const ep = q ? `${API_CONFIG.ENDPOINTS.ANALYTICS_TRENDS}?${q}` : API_CONFIG.ENDPOINTS.ANALYTICS_TRENDS;
+        return await request(ep);
+    },
+    async product(id) {
+        return await request(API_CONFIG.ENDPOINTS.ANALYTICS_PRODUCT(id));
+    }
+};
+
+API.products = {
+    async list(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const ep = q ? `${API_CONFIG.ENDPOINTS.PRODUCTS_LIST}?${q}` : API_CONFIG.ENDPOINTS.PRODUCTS_LIST;
+        return await request(ep);
+    },
+    async getById(id) {
+        return await request(API_CONFIG.ENDPOINTS.PRODUCT_DETAIL(id));
+    },
+    async create(data) {
+        return await request(API_CONFIG.ENDPOINTS.PRODUCTS_LIST, {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    },
+    async update(id, data) {
+        return await request(API_CONFIG.ENDPOINTS.PRODUCT_DETAIL(id), {
+            method: 'PATCH',
+            body: JSON.stringify(data)
+        });
+    },
+    async activate(id) {
+        return await request(API_CONFIG.ENDPOINTS.PRODUCT_ACTIVATE(id), { method: 'POST' });
+    },
+    async deactivate(id) {
+        return await request(API_CONFIG.ENDPOINTS.PRODUCT_DEACTIVATE(id), { method: 'POST' });
+    },
+    async search(q) {
+        return await request(`${API_CONFIG.ENDPOINTS.PRODUCTS_SEARCH}?q=${encodeURIComponent(q)}`);
+    }
+};
+
+API.inspections = {
+    async history(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const ep = q ? `${API_CONFIG.ENDPOINTS.INSPECTION_HISTORY}?${q}` : API_CONFIG.ENDPOINTS.INSPECTION_HISTORY;
+        return await request(ep);
+    },
+    async getById(id) {
+        return await request(API_CONFIG.ENDPOINTS.INSPECTION_DETAIL(id));
+    },
+    async batches(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const ep = q ? `${API_CONFIG.ENDPOINTS.INSPECTION_BATCHES}?${q}` : API_CONFIG.ENDPOINTS.INSPECTION_BATCHES;
+        return await request(ep);
+    },
+    async batchById(id) {
+        return await request(API_CONFIG.ENDPOINTS.INSPECTION_BATCH_DETAIL(id));
+    }
+};
+
+API.supervisor = {
+    async pending(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const ep = q ? `${API_CONFIG.ENDPOINTS.SUPERVISOR_PENDING}?${q}` : API_CONFIG.ENDPOINTS.SUPERVISOR_PENDING;
+        return await request(ep);
+    },
+    async reviews(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const ep = q ? `${API_CONFIG.ENDPOINTS.SUPERVISOR_REVIEWS}?${q}` : API_CONFIG.ENDPOINTS.SUPERVISOR_REVIEWS;
+        return await request(ep);
+    }
+};
+// =============================================================================
+// Global UI Helpers – shared by all Phase 2 modules
+// =============================================================================
+function escHtml(str) {
+    if (str == null) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    try {
+        const d = new Date(dateStr);
+        return d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+    } catch { return dateStr; }
+}
+
+function showToast(message, type = 'info') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;';
+        document.body.appendChild(container);
+    }
+
+    const colorMap = { success: '#22c55e', danger: '#ef4444', warning: '#f59e0b', info: '#3b82f6' };
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        background: rgba(20,16,12,0.96);
+        border: 1px solid ${colorMap[type] || '#555'};
+        color: #F5EBE0;
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        max-width: 320px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        animation: fadeInUp 0.3s ease;
+    `;
+    toast.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle-fill' : type === 'danger' ? 'exclamation-octagon-fill' : type === 'warning' ? 'exclamation-triangle-fill' : 'info-circle-fill'} me-2" style="color:${colorMap[type] || '#aaa'}"></i>${escHtml(message)}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+window.escHtml    = escHtml;
+window.formatDate = formatDate;
+window.showToast  = showToast;
